@@ -152,10 +152,9 @@
   <section class="screen active" id="s-welcome">
     <div style="height:8vh"></div>
     <div class="eyebrow">PSY 170 · Industrial/Organizational Psychology</div>
-    <h1>Where is college not working for you?</h1>
-    <p class="lede">Twelve quick questions about how your semester has actually gone. No right answers, nothing is saved or sent anywhere.</p>
+    <h1>College survey</h1>
+    <p class="lede">Answer this quick survey to see what aspect of college isn’t working for you.</p>
     <button class="btn lg block" onclick="startQuiz()">Start</button>
-    <p class="tiny" style="margin-top:1rem;text-align:center">Takes about two minutes.</p>
   </section>
 
   <!-- ============ QUIZ ============ -->
@@ -167,21 +166,11 @@
     <div class="btn-row"><button class="linkbtn" id="qBack" onclick="quizBack()">← Back</button></div>
   </section>
 
-  <!-- ============ PREDICT ============ -->
-  <section class="screen" id="s-predict">
-    <div style="height:5vh"></div>
-    <div class="eyebrow">Before you see the result</div>
-    <h1>Which one do you think is your weakest?</h1>
-    <p class="lede">Go with your gut. You will find out in a second whether your answers agree.</p>
-    <div id="predictOpts"></div>
-  </section>
-
   <!-- ============ RESULTS ============ -->
   <section class="screen" id="s-results">
     <div class="eyebrow">Your results</div>
     <h1 style="margin-bottom:1.2rem">Here's how your semester scored</h1>
     <div id="resultBars"></div>
-    <div id="predictVerdict"></div>
     <div class="verdict" id="profileBox">
       <div class="pname" id="pName"></div>
       <div class="pline" id="pLine"></div>
@@ -213,6 +202,7 @@
              autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="· · · ·">
       <div class="keyerr" id="gateErr"></div>
       <button class="btn block" style="margin-top:.4rem" onclick="tryKey()">Unlock</button>
+      <button class="linkbtn" id="gateBackBtn" onclick="gateBack()">← Back</button>
     </div>
   </section>
 
@@ -240,7 +230,7 @@
     <div class="mdots" id="discDots"></div>
     <div class="disc-card">
       <div class="disc-q" id="discQ"></div>
-      <div class="disc-note">Give everyone a turn to answer, then discuss it as a group. Move on when you're ready.</div>
+      <div class="disc-note"></div>
       <div class="hintbox" id="discHints"></div>
     </div>
     <div class="btn-row">
@@ -276,7 +266,7 @@
     <div class="btn-row">
       <button class="linkbtn" onclick="redoBracket()">↺ Run the bracket again</button>
       <div class="spacer"></div>
-      <button class="btn" onclick="showDone()">We’re done →</button>
+      <button class="btn" onclick="showDone()">Professor has ended discussion</button>
     </div>
   </section>
 
@@ -327,21 +317,22 @@ const ITEMS = [
   { d:'peer', q:'The last time you explained course material out loud to another student:', a:[
     'Not this semester', 'Once or twice', 'A few times', 'Most weeks' ]},
 
-  { d:'course', q:'You could name one specific way your hardest course connects to the job you want:', a:[
+  { d:'course', q:'You know how your courses connect with your future career.', a:[
     'No idea', 'Vaguely', 'Yes, one specific way',
-    'Yes, and you have said it out loud to someone' ]},
+    'Yes, and you’ve said it out loud to someone' ]},
   { d:'faculty', q:'When you’re lost in a course, you…', a:[
     'Figure it out alone', 'Ask a classmate', 'Email the professor',
-    'Go talk to them in person' ]},
+    'Check with multiple sources' ]},
   { d:'peer', q:'Someone has given you specific feedback on your work, not just a grade:', a:[
-    'No', 'Once', 'A few times', 'Regularly' ]},
+    'Not at all this semester', 'Once this semester',
+    'A few times a semester', 'Regularly' ]},
 
   { d:'course', q:'Your study routine this semester is…', a:[
-    'Whatever you can fit in', 'The same thing every time',
-    'A bit different depending on the course',
-    'Chosen on purpose to match the material' ]},
+    'I barely study', 'I study the same way every time',
+    'I try to change up study routines when I can',
+    'I purposely use different study tactics to keep things fresh' ]},
   { d:'faculty', q:'You have asked someone further along than you for advice about your major or career:', a:[
-    'No', 'Thought about it', 'Once', 'It’s a regular thing' ]},
+    'No', 'Once', 'A few times', 'It’s a regular thing' ]},
   { d:'peer', q:'In group projects you usually…', a:[
     'Do your part alone and hand it in', 'Do more than your share to avoid problems',
     'Check in with the others along the way',
@@ -483,11 +474,11 @@ const DOMAINS = {
 /* Discussion questions - the same three for every domain */
 const DISC = [
   { q: d => `For you personally, why is ${d.struggle} something you struggle with?`,
-    note:'Give everyone a turn. Be specific about what actually gets in the way, not what you think you should say.' },
+    note:'Give everyone a turn. Be specific about what actually gets in the way.' },
   { q: d => `What have you already tried to fix this? Did it work?`,
-    note:'Say what you actually tried, including the things that didn’t work, and what happened.' },
+    note:'Say what you actually tried, including the things that didn’t work.' },
   { q: d => `What’s something from I/O Psychology this semester that could help here, and how would you really use it?`,
-    note:'Try it without the hints first. Push past the first answer anyone gives.' },
+    note:'Try it without the hints first.' },
 ];
 
 /* ============================================================
@@ -497,7 +488,7 @@ const SKEY = 'psy170_io_school_v2';
 let S;
 
 function blank(){
-  return { ans:Array(ITEMS.length).fill(null), qi:0, predict:null,
+  return { ans:Array(ITEMS.length).fill(null), qi:0,
            dom:null, scores:null, disc:0, mi:0, wins:{}, champ:null,
            gateN:null, done:{} };
 }
@@ -560,22 +551,12 @@ function finishQuiz(){
   const sc = {course:0, faculty:0, peer:0};
   ITEMS.forEach((it,i)=>{ sc[it.d] += (S.ans[i] ?? 0); });
   S.scores = sc; save();
-  renderPredict(); show('s-predict');
+  showResults();
 }
 
 /* ============================================================
-   PREDICT  →  RESULTS
+   RESULTS
    ============================================================ */
-function renderPredict(){
-  $('predictOpts').innerHTML = Object.keys(DOMAINS).map(k=>{
-    const d = DOMAINS[k];
-    return `<button class="opt" onclick="choosePredict('${k}')">
-              <span style="font-size:1.2rem;margin-right:.5rem">${d.icon}</span>${esc(d.name)}
-            </button>`;
-  }).join('');
-}
-function choosePredict(k){ S.predict = k; save(); showResults(); }
-
 function lowestDomains(){
   const sc = S.scores;
   const min = Math.min(...Object.values(sc));
@@ -602,15 +583,6 @@ function showResults(){
       f.style.width = Math.max(3, +f.dataset.pct) + '%';
     });
   },90));
-
-  // did their guess match?
-  const hit = low.includes(S.predict);
-  $('predictVerdict').innerHTML = S.predict
-    ? `<div class="callout">${ hit
-        ? `You guessed <strong>${esc(DOMAINS[S.predict].name)}</strong>, and your answers agree.`
-        : `You guessed <strong>${esc(DOMAINS[S.predict].name)}</strong>. Your answers say <strong>${
-            low.map(k=>DOMAINS[k].name).join(' and ')}</strong>.` }</div>`
-    : '';
 
   if(low.length === 1){
     S.dom = low[0];
@@ -673,6 +645,11 @@ const GATES = {
   2:{ icon:'📱', title:'Gather around one phone',
       body:'Pick one person’s device and all look at it together. Your group is going to choose a strategy. Hold here until your professor gives you the word.' },
 };
+function gateBack(){
+  if(S.gateN === 1){ return goSplash(); }
+  renderDisc(); show('s-disc');
+}
+
 function gate(n){
   S.gateN = n; save();
   const g = GATES[n];
@@ -680,6 +657,7 @@ function gate(n){
   $('gateTitle').textContent = g.title;
   $('gateBody').textContent = g.body;
   $('gateInput').value = ''; $('gateErr').textContent = '';
+  $('gateBackBtn').textContent = n === 1 ? '← Back to my result' : '← Back to the last question';
   show('s-gate');
   setTimeout(()=>$('gateInput').focus(), 250);
 }
