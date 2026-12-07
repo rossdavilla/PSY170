@@ -1,0 +1,1886 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Improving College Through I/O Psychology</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --course-color: #4F46E5; --course-light: #EEF2FF;
+      --faculty-color: #059669; --faculty-light: #ECFDF5;
+      --peer-color: #7C3AED;   --peer-light: #F5F3FF;
+      --text: #1F2937; --text-light: #6B7280;
+      --bg: #F9FAFB; --border: #E5E7EB;
+      --shadow: 0 4px 6px -1px rgba(0,0,0,.1),0 2px 4px -1px rgba(0,0,0,.06);
+      --shadow-lg: 0 10px 15px -3px rgba(0,0,0,.1),0 4px 6px -2px rgba(0,0,0,.05);
+    }
+
+    body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+           background: var(--bg); color: var(--text); min-height: 100vh; }
+
+    /* ── Header ── */
+    .header { background: linear-gradient(135deg,#1E1B4B 0%,#312E81 55%,#4C1D95 100%);
+               color: white; padding: 2.5rem 1.5rem 3rem; text-align: center; }
+    .header h1 { font-size: clamp(1.35rem,4vw,2rem); font-weight: 800;
+                 letter-spacing: -.02em; margin-bottom: .4rem; }
+    .header p  { opacity: .75; font-size: .95rem; }
+
+    /* ── Progress bar ── */
+    .progress-bar { display: flex; justify-content: center; align-items: center;
+      padding: 1.1rem 1rem; background: white; border-bottom: 1px solid var(--border);
+      position: sticky; top: 0; z-index: 100; box-shadow: var(--shadow); }
+    .step { display: flex; align-items: center; gap: .45rem; }
+    .step-circle { width: 1.9rem; height: 1.9rem; border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      font-size: .75rem; font-weight: 700; border: 2px solid var(--border);
+      background: white; color: var(--text-light); transition: all .3s; }
+    .step-circle.active { background: #4F46E5; border-color: #4F46E5; color: white; }
+    .step-circle.done   { background: #10B981; border-color: #10B981; color: white; }
+    .step-label { font-size: .7rem; font-weight: 600; color: var(--text-light); display: none; }
+    @media (min-width: 520px) { .step-label { display: block; } }
+    .step-label.active { color: #4F46E5; }
+    .step-label.done   { color: #10B981; }
+    .step-connector { width: 2.25rem; height: 2px; background: var(--border); transition: background .3s; }
+    @media (min-width: 520px) { .step-connector { width: 3.5rem; } }
+    .step-connector.done { background: #10B981; }
+
+    /* ── Main ── */
+    .main { max-width: 820px; margin: 0 auto; padding: 2rem 1rem 4rem; }
+    .screen { display: none; }
+    .screen.active { display: block; animation: fadeUp .28s ease-out; }
+    @keyframes fadeUp { from { opacity:0; transform:translateY(14px); } to { opacity:1; transform:translateY(0); } }
+
+    .screen-title { text-align: center; margin-bottom: 1.75rem; }
+    .screen-title h2 { font-size: 1.4rem; font-weight: 700; }
+    .screen-title p  { color: var(--text-light); margin-top: .4rem; font-size: .88rem; }
+
+    /* ── Topic cards ── */
+    .topic-grid { display: grid; grid-template-columns: repeat(auto-fit,minmax(220px,1fr)); gap: 1.1rem; }
+    .topic-card { background: white; border-radius: 1rem; padding: 1.85rem 1.4rem 1.6rem;
+      border: 2px solid var(--border); cursor: pointer;
+      transition: transform .18s, box-shadow .18s, border-color .18s;
+      text-align: center; box-shadow: var(--shadow); }
+    .topic-card:hover { transform: translateY(-5px); box-shadow: var(--shadow-lg); }
+    [data-topic="course"]:hover { border-color: var(--course-color); }
+    [data-topic="faculty"]:hover { border-color: var(--faculty-color); }
+    [data-topic="peer"]:hover   { border-color: var(--peer-color); }
+    .topic-icon { font-size: 2.6rem; display: block; margin-bottom: .8rem; }
+    .topic-badge { display: inline-block; padding: .18rem .6rem; border-radius: 9999px;
+      font-size: .62rem; font-weight: 800; text-transform: uppercase; letter-spacing: .07em; margin-bottom: .65rem; }
+    [data-topic="course"] .topic-badge { background: var(--course-light); color: var(--course-color); }
+    [data-topic="faculty"] .topic-badge { background: var(--faculty-light); color: var(--faculty-color); }
+    [data-topic="peer"]   .topic-badge { background: var(--peer-light);   color: var(--peer-color); }
+    .topic-card h3 { font-size: 1rem; font-weight: 700; margin-bottom: .35rem; }
+    .topic-card p  { font-size: .83rem; color: var(--text-light); line-height: 1.55; }
+
+    /* ── Technique cards ── */
+    .technique-grid { display: grid; gap: .9rem; }
+    .technique-grid.two-col { grid-template-columns: repeat(auto-fit,minmax(270px,1fr)); }
+    .technique-card { background: white; border-radius: .75rem; padding: 1.15rem 1.15rem;
+      border: 2px solid var(--border); cursor: pointer;
+      transition: transform .18s, box-shadow .18s, border-color .18s;
+      display: flex; gap: .9rem; align-items: flex-start; box-shadow: var(--shadow); }
+    .technique-card:hover { transform: translateY(-3px); box-shadow: var(--shadow-lg); }
+    .tc-icon { font-size: 1.7rem; width: 2.6rem; height: 2.6rem; border-radius: .45rem;
+      display: flex; align-items: center; justify-content: center; flex-shrink: 0; transition: background .18s; }
+    .technique-card h3 { font-size: .92rem; font-weight: 700; margin-bottom: .2rem; }
+    .technique-card .tagline { font-size: .78rem; color: var(--text-light); margin-bottom: .25rem; }
+    .technique-card .preview { font-size: .75rem; color: #9CA3AF; line-height: 1.5; }
+    .tc-arrow { margin-left: auto; color: #D1D5DB; font-size: 1.35rem; align-self: center; flex-shrink: 0; transition: color .18s; }
+
+    .topic-course .technique-card .tc-icon { background: var(--course-light); }
+    .topic-course .technique-card:hover { border-color: var(--course-color); }
+    .topic-course .technique-card:hover .tc-icon { background: var(--course-color); }
+    .topic-course .technique-card:hover .tc-arrow { color: var(--course-color); }
+    .topic-faculty .technique-card .tc-icon { background: var(--faculty-light); }
+    .topic-faculty .technique-card:hover { border-color: var(--faculty-color); }
+    .topic-faculty .technique-card:hover .tc-icon { background: var(--faculty-color); }
+    .topic-faculty .technique-card:hover .tc-arrow { color: var(--faculty-color); }
+    .topic-peer .technique-card .tc-icon { background: var(--peer-light); }
+    .topic-peer .technique-card:hover { border-color: var(--peer-color); }
+    .topic-peer .technique-card:hover .tc-icon { background: var(--peer-color); }
+    .topic-peer .technique-card:hover .tc-arrow { color: var(--peer-color); }
+
+    /* ── Learn & Apply: strategy cards ── */
+    .principle-banner { border-radius: .625rem; padding: 1.1rem 1.25rem;
+      margin-bottom: 1.5rem; border-left: 4px solid; }
+    .principle-banner .plabel { font-size: .63rem; font-weight: 800; text-transform: uppercase;
+      letter-spacing: .1em; margin-bottom: .35rem; }
+    .principle-banner p { font-size: .9rem; line-height: 1.65; }
+
+    .strategy-grid { display: grid; gap: .8rem; }
+    .strategy-card { background: white; border-radius: .75rem; padding: 1rem 1.1rem;
+      border: 2px solid var(--border); cursor: pointer;
+      transition: transform .18s, box-shadow .18s, border-color .18s;
+      display: flex; gap: .85rem; align-items: center; box-shadow: var(--shadow); }
+    .strategy-card:hover { transform: translateY(-2px); box-shadow: var(--shadow-lg); }
+    .sc-icon { font-size: 1.5rem; width: 2.4rem; height: 2.4rem; border-radius: .4rem;
+      display: flex; align-items: center; justify-content: center; flex-shrink: 0; transition: background .18s; }
+    .strategy-card h3 { font-size: .88rem; font-weight: 700; margin-bottom: .15rem; }
+    .strategy-card .sc-tagline { font-size: .78rem; color: var(--text-light); }
+    .sc-arrow { margin-left: auto; color: #D1D5DB; font-size: 1.25rem; flex-shrink: 0; transition: color .18s; }
+
+    /* ── Skill Variety technique picker ── */
+    .sv-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(185px, 1fr)); gap: .65rem; margin-bottom: 1rem; }
+    .sv-card { background: white; border: 2px solid var(--border); border-radius: .625rem;
+      padding: .85rem 1rem; cursor: pointer; transition: all .18s; user-select: none; position: relative; }
+    .sv-card:hover:not(.sv-disabled) { border-color: #4F46E5; transform: translateY(-2px); box-shadow: var(--shadow); }
+    .sv-card.sv-selected { border-color: #4F46E5; background: #EEF2FF; }
+    .sv-card.sv-disabled { opacity: .4; cursor: not-allowed; }
+    .sv-card .sv-check { position: absolute; top: .5rem; right: .6rem; font-size: .85rem;
+      opacity: 0; transition: opacity .15s; }
+    .sv-card.sv-selected .sv-check { opacity: 1; }
+    .sv-card .sv-icon { font-size: 1.5rem; margin-bottom: .3rem; }
+    .sv-card h4 { font-size: .83rem; font-weight: 700; margin-bottom: .15rem; padding-right: 1.2rem; }
+    .sv-card .sv-desc { font-size: .73rem; color: var(--text-light); line-height: 1.4; }
+    .sv-tally { font-size: .8rem; color: var(--text-light); margin-bottom: .9rem; }
+    .sv-tally strong { color: #4F46E5; }
+
+    /* ── Mentorship process overview ── */
+    .process-steps { display: grid; gap: .75rem; margin: 1.1rem 0 1.5rem; }
+    .process-step { background: white; border-radius: .75rem; padding: .95rem 1.1rem;
+      border: 1px solid var(--border); display: flex; gap: .9rem; align-items: flex-start;
+      box-shadow: var(--shadow); }
+    .ps-badge { width: 1.85rem; height: 1.85rem; border-radius: 50%;
+      color: white; font-weight: 700; font-size: .8rem; display: flex; align-items: center;
+      justify-content: center; flex-shrink: 0; margin-top: .15rem; }
+    .ps-icon { font-size: 1.35rem; flex-shrink: 0; }
+    .process-step h4 { font-size: .88rem; font-weight: 700; margin-bottom: .12rem; }
+    .process-step .ps-tagline { font-size: .77rem; color: var(--text-light); }
+
+    .topic-course .strategy-card .sc-icon { background: var(--course-light); }
+    .topic-course .strategy-card:hover { border-color: var(--course-color); }
+    .topic-course .strategy-card:hover .sc-icon { background: var(--course-color); }
+    .topic-course .strategy-card:hover .sc-arrow { color: var(--course-color); }
+    .topic-faculty .strategy-card .sc-icon { background: var(--faculty-light); }
+    .topic-faculty .strategy-card:hover { border-color: var(--faculty-color); }
+    .topic-faculty .strategy-card:hover .sc-icon { background: var(--faculty-color); }
+    .topic-faculty .strategy-card:hover .sc-arrow { color: var(--faculty-color); }
+    .topic-peer .strategy-card .sc-icon { background: var(--peer-light); }
+    .topic-peer .strategy-card:hover { border-color: var(--peer-color); }
+    .topic-peer .strategy-card:hover .sc-icon { background: var(--peer-color); }
+    .topic-peer .strategy-card:hover .sc-arrow { color: var(--peer-color); }
+
+    /* ── Strategy detail ── */
+    .detail-card { background: white; border-radius: 1rem; overflow: hidden;
+      box-shadow: var(--shadow-lg); border: 1px solid var(--border); }
+    .detail-hero { padding: 1.6rem 1.85rem; color: white; }
+    .detail-hero .breadcrumb { font-size: .65rem; font-weight: 700; text-transform: uppercase;
+      letter-spacing: .08em; opacity: .7; margin-bottom: .6rem; }
+    .detail-hero h2 { font-size: 1.35rem; font-weight: 800;
+      display: flex; align-items: center; gap: .55rem; margin-bottom: .25rem; }
+    .detail-hero .dtagline { opacity: .85; font-size: .88rem; }
+    .detail-body { padding: 1.6rem 1.85rem; }
+    @media (max-width: 540px) { .detail-body,.detail-hero { padding: 1.2rem; } }
+
+    .detail-section-label { font-size: .62rem; font-weight: 800; text-transform: uppercase;
+      letter-spacing: .1em; color: var(--text-light); margin-bottom: .5rem; }
+    .detail-text { font-size: .9rem; line-height: 1.7; color: var(--text); margin-bottom: 1.6rem; }
+
+    .example-box { border-radius: .625rem; padding: 1.1rem 1.25rem;
+      background: #FFF7ED; border: 1px solid #FED7AA; }
+    .example-box .elabel { font-size: .62rem; font-weight: 800; text-transform: uppercase;
+      letter-spacing: .1em; color: #C2410C; margin-bottom: .4rem; }
+    .example-box p { font-size: .87rem; line-height: 1.65; color: #431407; }
+
+    /* ── Action plan wizard ── */
+    .ap-card { background: white; border-radius: 1rem; padding: 2rem 1.85rem;
+      box-shadow: var(--shadow-lg); border: 1px solid var(--border); }
+    @media (max-width: 540px) { .ap-card { padding: 1.4rem 1.1rem; } }
+
+    /* mini sub-step bar */
+    .ap-progress { display: flex; align-items: center; justify-content: center;
+      gap: 0; margin-bottom: 2rem; flex-wrap: nowrap; overflow-x: auto; }
+    .ap-dot { width: 1.5rem; height: 1.5rem; border-radius: 50%; font-size: .65rem; font-weight: 700;
+      display: flex; align-items: center; justify-content: center;
+      border: 2px solid var(--border); background: white; color: var(--text-light);
+      flex-shrink: 0; transition: all .25s; }
+    .ap-dot.active { background: #4F46E5; border-color: #4F46E5; color: white; }
+    .ap-dot.done   { background: #10B981; border-color: #10B981; color: white; }
+    .ap-line { width: 2rem; height: 2px; background: var(--border); flex-shrink: 0; transition: background .25s; }
+    .ap-line.done { background: #10B981; }
+
+    .ap-step { display: none; }
+    .ap-step.active { display: block; animation: fadeUp .25s ease-out; }
+
+    .ap-step-label { font-size: .65rem; font-weight: 800; text-transform: uppercase;
+      letter-spacing: .1em; color: var(--text-light); margin-bottom: .25rem; }
+    .ap-step h3 { font-size: 1.15rem; font-weight: 700; margin-bottom: 1rem; }
+
+    .ap-context { background: var(--bg); border: 1px solid var(--border); border-radius: .5rem;
+      padding: .85rem 1rem; margin-bottom: 1.25rem; font-size: .83rem;
+      color: var(--text-light); line-height: 1.55; }
+    .ap-context strong { color: var(--text); }
+
+    .name-fields { display: grid; grid-template-columns: 1fr 1fr; gap: .65rem; }
+    @media (max-width: 440px) { .name-fields { grid-template-columns: 1fr; } }
+
+    .field-group { margin-bottom: 1.1rem; }
+    .field-group label { display: block; font-size: .8rem; font-weight: 600;
+      color: var(--text); margin-bottom: .35rem; }
+    .field-group input, .field-group textarea {
+      width: 100%; padding: .65rem .85rem; border: 1.5px solid var(--border);
+      border-radius: .45rem; font-size: .9rem; font-family: inherit;
+      color: var(--text); background: white; transition: border-color .15s;
+      resize: vertical; }
+    .field-group input:focus, .field-group textarea:focus {
+      outline: none; border-color: #4F46E5; box-shadow: 0 0 0 3px rgba(79,70,229,.12); }
+    .field-group textarea { min-height: 90px; }
+    .field-hint { font-size: .75rem; color: var(--text-light); margin-top: .3rem; }
+
+    .role-pair { display: flex; align-items: center; gap: .65rem; margin-bottom: .6rem; }
+    .role-pair .role-name { font-size: .85rem; font-weight: 600; min-width: 6rem;
+      flex-shrink: 0; color: var(--text); }
+    .role-pair input { flex: 1; padding: .55rem .75rem; border: 1.5px solid var(--border);
+      border-radius: .4rem; font-size: .875rem; font-family: inherit; color: var(--text); }
+    .role-pair input:focus { outline: none; border-color: #4F46E5; box-shadow: 0 0 0 3px rgba(79,70,229,.12); }
+
+    .error-msg { color: #DC2626; font-size: .8rem; margin-top: -.4rem; margin-bottom: .6rem; display: none; }
+
+    /* ── Completed action plan ── */
+    .plan-output { background: var(--bg); border: 1px solid var(--border);
+      border-radius: .75rem; padding: 1.5rem; margin: 1.25rem 0; }
+    .plan-output h3 { font-size: 1rem; font-weight: 800; margin-bottom: 1.1rem;
+      padding-bottom: .6rem; border-bottom: 2px solid var(--border); }
+    .plan-row { margin-bottom: 1rem; }
+    .plan-row .pr-label { font-size: .63rem; font-weight: 800; text-transform: uppercase;
+      letter-spacing: .08em; color: var(--text-light); margin-bottom: .2rem; }
+    .plan-row .pr-val { font-size: .88rem; line-height: 1.6; color: var(--text); white-space: pre-wrap; }
+    .plan-row .pr-val.badge-row { display: flex; flex-wrap: wrap; gap: .4rem; }
+    .plan-badge { display: inline-block; background: white; border: 1px solid var(--border);
+      border-radius: .35rem; padding: .2rem .55rem; font-size: .8rem; }
+
+    .plan-roles-grid { display: grid; grid-template-columns: 1fr 1fr; gap: .45rem; }
+    @media (max-width: 440px) { .plan-roles-grid { grid-template-columns: 1fr; } }
+    .plan-role-item { background: white; border: 1px solid var(--border);
+      border-radius: .4rem; padding: .55rem .7rem; font-size: .83rem; }
+    .plan-role-item strong { display: block; font-size: .75rem; color: var(--text-light); margin-bottom: .1rem; }
+
+    /* ── Buttons ── */
+    .btn { display: inline-flex; align-items: center; gap: .45rem;
+      padding: .65rem 1.35rem; border-radius: .45rem;
+      font-size: .875rem; font-weight: 600; cursor: pointer; border: none; transition: all .18s; }
+    .btn-primary { background: #4F46E5; color: white; }
+    .btn-primary:hover { background: #4338CA; }
+    .btn-outline { background: white; color: var(--text); border: 2px solid var(--border); }
+    .btn-outline:hover { border-color: #4F46E5; color: #4F46E5; }
+    .btn-green { background: #059669; color: white; }
+    .btn-green:hover { background: #047857; }
+    .btn-pdf { background: #DC2626; color: white; }
+    .btn-pdf:hover { background: #B91C1C; }
+    .btn-row { display: flex; gap: .65rem; justify-content: space-between; margin-top: 1.75rem; flex-wrap: wrap; }
+    .btn-row.centered { justify-content: center; }
+
+    .back-btn { display: inline-flex; align-items: center; gap: .4rem;
+      color: var(--text-light); font-size: .83rem; cursor: pointer; background: none;
+      border: none; padding: 0; transition: color .15s; }
+    .back-btn:hover { color: var(--text); }
+
+    .screen-top-nav { display: flex; justify-content: space-between; align-items: center;
+      margin-bottom: 1.4rem; }
+    .restart-btn { display: inline-flex; align-items: center; gap: .35rem;
+      color: #9CA3AF; font-size: .8rem; font-weight: 500; cursor: pointer;
+      background: none; border: none; padding: 0; transition: color .15s; }
+    .restart-btn:hover { color: #DC2626; }
+
+    /* ── Print styles ── */
+    #printArea { display: none; }
+
+    @media print {
+      * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+      body > *:not(#printArea) { display: none !important; }
+      #printArea {
+        display: block !important; padding: 2.5rem 3rem;
+        font-family: Georgia, serif; color: #111;
+      }
+      #printArea .pa-header { margin-bottom: 1.5rem; border-bottom: 3px solid #312E81; padding-bottom: 1rem; }
+      #printArea .pa-header h1 { font-size: 1.4rem; font-weight: bold; color: #1E1B4B; margin-bottom: .2rem; }
+      #printArea .pa-header .pa-sub { font-size: .9rem; color: #555; }
+      #printArea .pa-section { margin-bottom: 1.2rem; }
+      #printArea .pa-section .pa-label { font-size: .65rem; font-weight: bold; text-transform: uppercase;
+        letter-spacing: .08em; color: #6B7280; margin-bottom: .2rem; }
+      #printArea .pa-section .pa-value { font-size: .95rem; line-height: 1.6; }
+      #printArea .pa-section .pa-value.inline-items span { display: inline-block; margin-right: .5rem; }
+      #printArea .pa-roles { display: grid; grid-template-columns: 1fr 1fr; gap: .5rem; }
+      #printArea .pa-role { border: 1px solid #ddd; border-radius: .3rem; padding: .4rem .6rem; font-size: .88rem; }
+      #printArea .pa-role strong { display: block; font-size: .72rem; color: #6B7280; }
+      #printArea .pa-divider { border: none; border-top: 1px solid #ddd; margin: 1rem 0; }
+      #printArea .pa-footer { font-size: .75rem; color: #9CA3AF; margin-top: 2rem; text-align: right; }
+    }
+  </style>
+</head>
+<body>
+
+<div class="header">
+  <h1>Improving College Through I/O Psychology</h1>
+  <p>Apply organizational science to thrive academically</p>
+</div>
+
+<div class="progress-bar">
+  <div class="step"><div class="step-circle active" id="sc1">1</div><span class="step-label active" id="sl1">Choose Topic</span></div>
+  <div class="step-connector" id="cn1"></div>
+  <div class="step"><div class="step-circle" id="sc2">2</div><span class="step-label" id="sl2">Pick Technique</span></div>
+  <div class="step-connector" id="cn2"></div>
+  <div class="step"><div class="step-circle" id="sc3">3</div><span class="step-label" id="sl3">Learn &amp; Apply</span></div>
+  <div class="step-connector" id="cn3"></div>
+  <div class="step"><div class="step-circle" id="sc4">4</div><span class="step-label" id="sl4">Action Plan</span></div>
+</div>
+
+<main class="main">
+
+  <!-- ─── SCREEN 1: Topic ─── -->
+  <div class="screen active" id="screen1">
+    <div class="screen-title">
+      <h2>What's your group's focus area?</h2>
+      <p>Select the topic your group is exploring today</p>
+    </div>
+    <div class="topic-grid">
+      <div class="topic-card" data-topic="course" onclick="selectTopic('course')">
+        <span class="topic-icon">📚</span>
+        <div class="topic-badge">Course Content</div>
+        <h3>Course Content</h3>
+        <p>Make classes more engaging and personally relevant to your future career</p>
+      </div>
+      <div class="topic-card" data-topic="faculty" onclick="selectTopic('faculty')">
+        <span class="topic-icon">🎓</span>
+        <div class="topic-badge">Faculty Support</div>
+        <h3>Faculty Support</h3>
+        <p>Build meaningful relationships with faculty who will support your journey</p>
+      </div>
+      <div class="topic-card" data-topic="peer" onclick="selectTopic('peer')">
+        <span class="topic-icon">🤝</span>
+        <div class="topic-badge">Peer Interaction</div>
+        <h3>Peer Interaction</h3>
+        <p>Get the most out of student interactions inside and outside of class</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- ─── SCREEN 2: Technique ─── -->
+  <div class="screen" id="screen2">
+    <div class="screen-top-nav">
+      <button class="back-btn" onclick="goToScreen('screen1',1)">← Back to Topics</button>
+      <button class="restart-btn" onclick="goToScreen('screen1',1)">↺ Start Over</button>
+    </div>
+    <div class="screen-title">
+      <h2>Which technique interests your group?</h2>
+      <p>Read the brief descriptions, then choose one as a group</p>
+    </div>
+    <div id="techniqueList"></div>
+  </div>
+
+  <!-- ─── SCREEN 3a: Strategy Overview ─── -->
+  <div class="screen" id="screen3a">
+    <div class="screen-top-nav">
+      <button class="back-btn" onclick="goToScreen('screen2',2)">← Back to Techniques</button>
+      <button class="restart-btn" onclick="goToScreen('screen1',1)">↺ Start Over</button>
+    </div>
+    <div id="strategyOverview"></div>
+  </div>
+
+  <!-- ─── SCREEN 3b: Strategy Detail ─── -->
+  <div class="screen" id="screen3b">
+    <div class="screen-top-nav">
+      <button class="back-btn" onclick="goToScreen('screen3a',3)">← Back to Strategies</button>
+      <button class="restart-btn" onclick="goToScreen('screen1',1)">↺ Start Over</button>
+    </div>
+    <div id="strategyDetail"></div>
+    <div class="btn-row centered" style="margin-top:1.5rem;">
+      <button class="btn btn-primary" onclick="startActionPlan()">Continue to Action Plan →</button>
+    </div>
+  </div>
+
+  <!-- ─── SCREEN 4: Action Plan Wizard ─── -->
+  <div class="screen" id="screen4">
+    <div class="screen-top-nav">
+      <button class="back-btn" id="screen4BackBtn" onclick="screen4Back()">← Back to Strategy</button>
+      <button class="restart-btn" onclick="goToScreen('screen1',1)">↺ Start Over</button>
+    </div>
+
+    <!-- Sub-step progress -->
+    <div class="ap-progress" id="apProgress"></div>
+
+    <div class="ap-card">
+      <!-- Sub-step 1: Names -->
+      <div class="ap-step" id="ap1">
+        <div class="ap-step-label">Step 1 of 5</div>
+        <h3>Who's in your group?</h3>
+        <div class="name-fields">
+          <div class="field-group"><label>Member 1 (required)</label><input type="text" id="name0" placeholder="Full name"></div>
+          <div class="field-group"><label>Member 2</label><input type="text" id="name1" placeholder="Full name"></div>
+          <div class="field-group"><label>Member 3</label><input type="text" id="name2" placeholder="Full name"></div>
+          <div class="field-group"><label>Member 4</label><input type="text" id="name3" placeholder="Full name"></div>
+        </div>
+        <div class="error-msg" id="err1">Please enter at least one name.</div>
+        <div class="btn-row"><span></span><button class="btn btn-primary" onclick="advanceAP(1)">Next →</button></div>
+      </div>
+
+      <!-- Sub-step 2: Why you chose this -->
+      <div class="ap-step" id="ap2">
+        <div class="ap-step-label">Step 2 of 5</div>
+        <h3>Why did your group choose this strategy?</h3>
+        <div class="ap-context" id="ap2context"></div>
+        <div class="field-group">
+          <label>In your own words, why did this strategy appeal to your group?</label>
+          <textarea id="apWhy" placeholder="e.g., We chose this because we often struggle to stay motivated with coursework, and this strategy gives us a concrete way to change that…"></textarea>
+        </div>
+        <div class="error-msg" id="err2">Please write a response before continuing.</div>
+        <div class="btn-row">
+          <button class="btn btn-outline" onclick="advanceAP(-1)">← Back</button>
+          <button class="btn btn-primary" onclick="advanceAP(1)">Next →</button>
+        </div>
+      </div>
+
+      <!-- Sub-step 3: Goal -->
+      <div class="ap-step" id="ap3">
+        <div class="ap-step-label">Step 3 of 5</div>
+        <h3>What is your group's goal?</h3>
+        <div class="ap-context" id="ap3context"></div>
+        <div class="field-group">
+          <label>Describe a specific, realistic goal for using this strategy next semester</label>
+          <textarea id="apGoal" placeholder="e.g., We will use peer teaching every two weeks before major exams, rotating who teaches each topic…"></textarea>
+          <div class="field-hint">Be specific — a good goal says what, how often, and toward what outcome.</div>
+        </div>
+        <div class="error-msg" id="err3">Please describe your goal before continuing.</div>
+        <div class="btn-row">
+          <button class="btn btn-outline" onclick="advanceAP(-1)">← Back</button>
+          <button class="btn btn-primary" onclick="advanceAP(1)">Next →</button>
+        </div>
+      </div>
+
+      <!-- Sub-step 4: When / How Often -->
+      <div class="ap-step" id="ap4">
+        <div class="ap-step-label">Step 4 of 5</div>
+        <h3>When will your group do this?</h3>
+        <div class="field-group">
+          <label>Describe when and how often you will put this strategy into practice</label>
+          <textarea id="apWhen" placeholder="e.g., Every Sunday afternoon from 2–4pm, starting the third week of the semester, before each unit exam…"></textarea>
+          <div class="field-hint">Be concrete — a vague "sometimes" plan rarely happens. Name a day and time.</div>
+        </div>
+        <div class="error-msg" id="err4">Please describe when you'll use this strategy.</div>
+        <div class="btn-row">
+          <button class="btn btn-outline" onclick="advanceAP(-1)">← Back</button>
+          <button class="btn btn-primary" onclick="advanceAP(1)">Next →</button>
+        </div>
+      </div>
+
+      <!-- Sub-step 5: Success -->
+      <div class="ap-step" id="ap5">
+        <div class="ap-step-label">Step 5 of 5</div>
+        <h3>How will you know it's working?</h3>
+        <div class="field-group">
+          <label>Describe what success looks like — how will your group measure progress?</label>
+          <textarea id="apSuccess" placeholder="e.g., We'll know it's working if our exam grades improve and group members feel more confident explaining the material to each other…"></textarea>
+          <div class="field-hint">Think about both measurable outcomes (grades, participation) and how it feels.</div>
+        </div>
+        <div class="error-msg" id="err5">Please describe what success looks like.</div>
+        <div class="btn-row">
+          <button class="btn btn-outline" onclick="advanceAP(-1)">← Back</button>
+          <button class="btn btn-primary" onclick="advanceAP(1)">Review Your Plan →</button>
+        </div>
+      </div>
+
+      <!-- Peer Feedback Sub-step 2: Set the Tone -->
+      <div class="ap-step" id="apPF2">
+        <div class="ap-step-label">Step 2 of 5</div>
+        <h3>🌱 Set the Tone</h3>
+        <div class="ap-context">The mindset your group brings to feedback shapes everything. Groups that frame feedback as "how we help each other get better" produce far more useful and honest responses than groups where it feels like grading.</div>
+        <div class="field-group">
+          <label>What will your group agree to before exchanging work? Write the norms you'll commit to as a group.</label>
+          <textarea id="pfTone" placeholder="e.g., Before we exchange anything, we'll say out loud: our goal is to help each other improve, not to judge. We commit to giving at least one specific, actionable suggestion. No one defends their work during feedback — just listens and takes notes…"></textarea>
+          <div class="field-hint">A two-minute norm-setting conversation before the first session shapes every session after it.</div>
+        </div>
+        <div class="error-msg" id="errPF2">Please describe your group's feedback norms before continuing.</div>
+        <div class="btn-row">
+          <button class="btn btn-outline" onclick="advanceAP(-1)">← Back</button>
+          <button class="btn btn-primary" onclick="advanceAP(1)">Next →</button>
+        </div>
+      </div>
+
+      <!-- Peer Feedback Sub-step 3: Use a Guided Review -->
+      <div class="ap-step" id="apPF3">
+        <div class="ap-step-label">Step 3 of 5</div>
+        <h3>📋 Use a Guided Review</h3>
+        <div class="ap-context">Without structure, peer feedback defaults to "it's pretty good." A simple set of focused criteria transforms vague impressions into actionable comments. Three focused questions beat a long rubric.</div>
+        <div class="field-group">
+          <label>Write the 3 specific questions or criteria your group will respond to every time you review each other's work.</label>
+          <textarea id="pfReview" placeholder="e.g., For every piece of work, reviewers answer: (1) Is the main argument clearly stated? (2) Is the evidence relevant and convincing? (3) Is the structure easy to follow? We'll use the same three questions every time so feedback stays consistent…"></textarea>
+          <div class="field-hint">Specific criteria produce specific feedback — make sure each question points at something the writer can actually change.</div>
+        </div>
+        <div class="error-msg" id="errPF3">Please write your guided review criteria before continuing.</div>
+        <div class="btn-row">
+          <button class="btn btn-outline" onclick="advanceAP(-1)">← Back</button>
+          <button class="btn btn-primary" onclick="advanceAP(1)">Next →</button>
+        </div>
+      </div>
+
+      <!-- Peer Feedback Sub-step 4: Use the Sandwich Method -->
+      <div class="ap-step" id="apPF4">
+        <div class="ap-step-label">Step 4 of 5</div>
+        <h3>🥪 Use the Sandwich Method</h3>
+        <div class="ap-context">Positive → specific suggestion → positive. This structure makes feedback easier to give and far easier to receive — and it prevents feedback from feeling like a personal attack.</div>
+        <div class="field-group">
+          <label>Write a full example of sandwich feedback your group could use as a model. Make it specific — not just a template, but actual sentences.</label>
+          <textarea id="pfSandwich" placeholder="e.g., 'Your opening paragraph immediately grabbed attention with that statistic — strong choice. I think the transition between your second and third points needs a clearer connecting sentence to show how they relate. But your conclusion ties everything back to the intro really effectively.' We'll follow this format every time…"></textarea>
+          <div class="field-hint">Write it out fully: a genuine positive, a specific and constructive suggestion, and an encouraging close.</div>
+        </div>
+        <div class="error-msg" id="errPF4">Please write your sandwich feedback example before continuing.</div>
+        <div class="btn-row">
+          <button class="btn btn-outline" onclick="advanceAP(-1)">← Back</button>
+          <button class="btn btn-primary" onclick="advanceAP(1)">Next →</button>
+        </div>
+      </div>
+
+      <!-- Peer Feedback Sub-step 5: Follow Up -->
+      <div class="ap-step" id="apPF5">
+        <div class="ap-step-label">Step 5 of 5</div>
+        <h3>🔁 Follow Up</h3>
+        <div class="ap-context">Peer feedback only reinforces itself if reviewers see their comments made a difference. A brief follow-up validates the effort of reviewing and motivates the group to keep giving honest, useful feedback.</div>
+        <div class="field-group">
+          <label>How will your group close the loop? Describe what each person will do before the next session to show that feedback was taken seriously.</label>
+          <textarea id="pfFollowup" placeholder="e.g., At the start of each session, every person shares one revision they made based on feedback — even just one sentence. We keep it brief (2 minutes total) but consistent. This shows feedback matters and makes reviewers feel like their effort was worth it…"></textarea>
+          <div class="field-hint">Even a quick "here's one thing I changed" round measurably improves the quality of feedback in the next session.</div>
+        </div>
+        <div class="error-msg" id="errPF5">Please describe your follow-up process before continuing.</div>
+        <div class="btn-row">
+          <button class="btn btn-outline" onclick="advanceAP(-1)">← Back</button>
+          <button class="btn btn-primary" onclick="advanceAP(1)">Review Your Plan →</button>
+        </div>
+      </div>
+
+      <!-- Peer Teaching Sub-step 2: Assign Topics -->
+      <div class="ap-step" id="apPT2">
+        <div class="ap-step-label">Step 2 of 5</div>
+        <h3>📝 Assign Topics</h3>
+        <div class="ap-context">Dividing the material so each person becomes the group's expert on one area creates accountability and variety — and people learn what they teach far more deeply.</div>
+        <div class="field-group">
+          <label>How will your group divide the material? Describe who covers which topic and how you'll handle future assignments.</label>
+          <textarea id="ptTopics" placeholder="e.g., For our learning &amp; memory unit: Member 1 takes encoding strategies, Member 2 takes retrieval practice, Member 3 takes spaced repetition, Member 4 takes the testing effect. We'll rotate assignments for the next unit…"></textarea>
+          <div class="field-hint">Name who covers what — and plan for how you'll reassign for future sessions.</div>
+        </div>
+        <div class="error-msg" id="errPT2">Please describe your topic assignments before continuing.</div>
+        <div class="btn-row">
+          <button class="btn btn-outline" onclick="advanceAP(-1)">← Back</button>
+          <button class="btn btn-primary" onclick="advanceAP(1)">Next →</button>
+        </div>
+      </div>
+
+      <!-- Peer Teaching Sub-step 3: Prepare Deeply -->
+      <div class="ap-step" id="apPT3">
+        <div class="ap-step-label">Step 3 of 5</div>
+        <h3>🔬 Prepare Deeply</h3>
+        <div class="ap-context">Preparation for peer teaching should go deeper than rereading notes. The goal is to understand your topic well enough to answer unexpected questions and explain it multiple ways.</div>
+        <div class="field-group">
+          <label>What does "prepared" mean for your group? Describe what each person must do before they can teach their topic.</label>
+          <textarea id="ptPrep" placeholder="e.g., Each person finds one real-world example not in the textbook, prepares 3 questions to ask the group, and can explain their concept at least two different ways. No reading directly from notes during teaching…"></textarea>
+          <div class="field-hint">Think beyond rereading — examples, questions, and alternative explanations show real depth.</div>
+        </div>
+        <div class="error-msg" id="errPT3">Please describe your preparation standard before continuing.</div>
+        <div class="btn-row">
+          <button class="btn btn-outline" onclick="advanceAP(-1)">← Back</button>
+          <button class="btn btn-primary" onclick="advanceAP(1)">Next →</button>
+        </div>
+      </div>
+
+      <!-- Peer Teaching Sub-step 4: Present Interactively -->
+      <div class="ap-step" id="apPT4">
+        <div class="ap-step-label">Step 4 of 5</div>
+        <h3>🎤 Present Interactively</h3>
+        <div class="ap-context">The most effective peer teaching is a conversation, not a monologue. Engaging the group turns passive listening into active processing — which is what actually creates long-term memory.</div>
+        <div class="field-group">
+          <label>How will each presenter make their teaching interactive? Describe the format your group will use.</label>
+          <textarea id="ptPresent" placeholder="e.g., Each presenter gets 10 minutes: 5 minutes explaining with a real-world example, then 5 minutes posing a question and facilitating discussion. No one lectures from notes — we all have to talk through it together…"></textarea>
+          <div class="field-hint">Plan for participation — questions, a short activity, or an application the group works through together.</div>
+        </div>
+        <div class="error-msg" id="errPT4">Please describe your presentation format before continuing.</div>
+        <div class="btn-row">
+          <button class="btn btn-outline" onclick="advanceAP(-1)">← Back</button>
+          <button class="btn btn-primary" onclick="advanceAP(1)">Next →</button>
+        </div>
+      </div>
+
+      <!-- Peer Teaching Sub-step 5: Give and Get Feedback -->
+      <div class="ap-step" id="apPT5">
+        <div class="ap-step-label">Step 5 of 5</div>
+        <h3>📊 Give and Get Feedback</h3>
+        <div class="ap-context">A brief feedback round after each teaching session helps the presenter improve and signals that quality matters. Agree on a structure in advance so feedback stays specific and useful.</div>
+        <div class="field-group">
+          <label>How will your group give feedback after each session? Describe the process you'll follow.</label>
+          <textarea id="ptFeedback" placeholder="e.g., After each presentation, one person says what was clearest, one says what was confusing, and one gives a concrete suggestion. We keep it to 2 minutes — not a full critique, just one round each. The presenter doesn't defend themselves, just listens…"></textarea>
+          <div class="field-hint">Vague feedback ("it was good") doesn't help anyone — agree on a structure so every presenter gets something actionable.</div>
+        </div>
+        <div class="error-msg" id="errPT5">Please describe your feedback process before continuing.</div>
+        <div class="btn-row">
+          <button class="btn btn-outline" onclick="advanceAP(-1)">← Back</button>
+          <button class="btn btn-primary" onclick="advanceAP(1)">Review Your Plan →</button>
+        </div>
+      </div>
+
+      <!-- Study Group Sub-step 2: Forming -->
+      <div class="ap-step" id="apSG2">
+        <div class="ap-step-label">Step 2 of 5</div>
+        <h3>🤝 Forming — Get Aligned</h3>
+        <div class="ap-context">The forming stage is where groups either set themselves up for success or plant the seeds of dysfunction. A 20-minute investment in logistics prevents weeks of frustration.</div>
+        <div class="field-group">
+          <label>How will your group get aligned from day one? Describe your meeting schedule, where you'll meet, and at least two group norms you'll commit to.</label>
+          <textarea id="sgForming" placeholder="e.g., We'll meet every Sunday at 2pm in the library study room. Each person summarizes one chapter per week. Phones face-down during the session. We start on time even if not everyone is there…"></textarea>
+          <div class="field-hint">Name a specific time, place, and at least two expectations everyone agrees to.</div>
+        </div>
+        <div class="error-msg" id="errSG2">Please describe your forming plan before continuing.</div>
+        <div class="btn-row">
+          <button class="btn btn-outline" onclick="advanceAP(-1)">← Back</button>
+          <button class="btn btn-primary" onclick="advanceAP(1)">Next →</button>
+        </div>
+      </div>
+
+      <!-- Study Group Sub-step 3: Storming -->
+      <div class="ap-step" id="apSG3">
+        <div class="ap-step-label">Step 3 of 5</div>
+        <h3>⚡ Storming — Address Conflict Early</h3>
+        <div class="ap-context">Conflict is a predictable part of any group's development — not a sign the group is failing. Groups that address disagreements directly are far more likely to survive this stage.</div>
+        <div class="field-group">
+          <label>How will your group handle disagreements or unequal effort? Write a specific plan for two scenarios: differing opinions on how to study, and someone not pulling their weight.</label>
+          <textarea id="sgStorming" placeholder="e.g., If we disagree on methods, we'll try both for one session and then vote. If someone misses two sessions in a row, the group will reach out directly rather than just being frustrated. No silent quitting…"></textarea>
+          <div class="field-hint">Vague plans ("we'll just talk it out") don't survive actual conflict — be specific.</div>
+        </div>
+        <div class="error-msg" id="errSG3">Please describe your conflict plan before continuing.</div>
+        <div class="btn-row">
+          <button class="btn btn-outline" onclick="advanceAP(-1)">← Back</button>
+          <button class="btn btn-primary" onclick="advanceAP(1)">Next →</button>
+        </div>
+      </div>
+
+      <!-- Study Group Sub-step 4: Norming -->
+      <div class="ap-step" id="apSG4">
+        <div class="ap-step-label">Step 4 of 5</div>
+        <h3>📏 Norming — Establish the Rules</h3>
+        <div class="ap-context">Norming is when a group develops a genuine sense of how it operates. Concrete, agreed-upon expectations create psychological safety — everyone knows what to expect.</div>
+        <div class="field-group">
+          <label>List your group's specific norms — what does everyone commit to? Cover preparation, punctuality, communication, and accountability.</label>
+          <textarea id="sgNorming" placeholder="e.g., Come having read the assigned material. Start at 2pm exactly — not 2:10. Text the group by noon if you can't make it. Everyone contributes to the shared Google Doc. If you're lost, say so — no one gets left behind silently…"></textarea>
+          <div class="field-hint">Norms should be specific enough that everyone knows when they're being followed and when they're not.</div>
+        </div>
+        <div class="error-msg" id="errSG4">Please describe your group norms before continuing.</div>
+        <div class="btn-row">
+          <button class="btn btn-outline" onclick="advanceAP(-1)">← Back</button>
+          <button class="btn btn-primary" onclick="advanceAP(1)">Next →</button>
+        </div>
+      </div>
+
+      <!-- Study Group Sub-step 5: Performing -->
+      <div class="ap-step" id="apSG5">
+        <div class="ap-step-label">Step 5 of 5</div>
+        <h3>🚀 Performing — Execute Together</h3>
+        <div class="ap-context">A performing group is focused entirely on the material — members contribute without friction and build on each other's understanding. This is where real learning happens.</div>
+        <div class="field-group">
+          <label>How will your group actually study together? Describe the structure of a high-performing session — how you'll divide work, quiz each other, and keep things focused.</label>
+          <textarea id="sgPerforming" placeholder="e.g., Each person teaches their assigned section for 10 minutes, then we run 20 practice questions together and review anything we got wrong. Last 15 minutes is for individual questions. We end on time…"></textarea>
+          <div class="field-hint">Think concretely — what does a great session look like from start to finish?</div>
+        </div>
+        <div class="error-msg" id="errSG5">Please describe your performing plan before continuing.</div>
+        <div class="btn-row">
+          <button class="btn btn-outline" onclick="advanceAP(-1)">← Back</button>
+          <button class="btn btn-primary" onclick="advanceAP(1)">Review Your Plan →</button>
+        </div>
+      </div>
+
+      <!-- Skill Variety Sub-step 2: Pick Techniques -->
+      <div class="ap-step" id="apSV2">
+        <div class="ap-step-label">Step 2 of 6</div>
+        <h3>Pick up to 3 study techniques</h3>
+        <p style="font-size:.85rem;color:var(--text-light);margin-bottom:.9rem;">Skill Variety works best when you mix different methods each session. Choose the techniques your group will commit to using.</p>
+        <div class="sv-tally" id="svTally">Selected: <strong>0 / 3</strong></div>
+        <div class="sv-grid" id="svGrid"></div>
+        <div class="error-msg" id="errSV">Please select at least one technique.</div>
+        <div class="btn-row">
+          <button class="btn btn-outline" onclick="advanceAP(-1)">← Back</button>
+          <button class="btn btn-primary" onclick="advanceAP(1)">Next →</button>
+        </div>
+      </div>
+
+      <!-- Mentorship Sub-step 2: Define Goals -->
+      <div class="ap-step" id="apm2">
+        <div class="ap-step-label">Step 2 of 6</div>
+        <h3>🎯 Define Your Goals</h3>
+        <div class="ap-context">Know what you want before you reach out — specificity makes your outreach compelling and your meetings productive.</div>
+        <div class="field-group">
+          <label>What specific outcomes do you want from a faculty mentor?</label>
+          <textarea id="mentGoal" placeholder="e.g., I want guidance on applying to graduate programs in clinical psychology and understanding what research experience I need before applying…"></textarea>
+          <div class="field-hint">Be specific — career guidance, research experience, graduate school advice, professional skills?</div>
+        </div>
+        <div class="error-msg" id="errm2">Please describe your mentorship goals before continuing.</div>
+        <div class="btn-row">
+          <button class="btn btn-outline" onclick="advanceAP(-1)">← Back</button>
+          <button class="btn btn-primary" onclick="advanceAP(1)">Next →</button>
+        </div>
+      </div>
+
+      <!-- Mentorship Sub-step 3: Identify Mentor -->
+      <div class="ap-step" id="apm3">
+        <div class="ap-step-label">Step 3 of 6</div>
+        <h3>🔍 Identify a Potential Mentor</h3>
+        <div class="ap-context">Look for faculty whose research interests, professional experience, or career path aligns with where you want to go — not just whoever seems approachable.</div>
+        <div class="field-group">
+          <label>Name one specific faculty member you'd like to reach out to — and explain what makes them a good fit for your goals</label>
+          <textarea id="mentMentor" placeholder="e.g., Professor Chen in the Psychology department — her research on academic motivation directly relates to my interest in educational psychology, and she advises the Psi Chi chapter…"></textarea>
+        </div>
+        <div class="error-msg" id="errm3">Please identify a potential mentor before continuing.</div>
+        <div class="btn-row">
+          <button class="btn btn-outline" onclick="advanceAP(-1)">← Back</button>
+          <button class="btn btn-primary" onclick="advanceAP(1)">Next →</button>
+        </div>
+      </div>
+
+      <!-- Mentorship Sub-step 4: Do Your Homework -->
+      <div class="ap-step" id="apm4">
+        <div class="ap-step-label">Step 4 of 6</div>
+        <h3>📖 Do Your Homework</h3>
+        <div class="ap-context">Before reaching out, learn about their research. Referencing something specific in your outreach shows genuine interest and signals that you're worth a meeting.</div>
+        <div class="field-group">
+          <label>What do you know about this faculty member's work? What specific detail could you mention in your outreach email?</label>
+          <textarea id="mentResearch" placeholder="e.g., Professor Chen recently published a study on how self-efficacy affects academic persistence — I could mention that I found her finding on first-generation students particularly relevant to my own experience…"></textarea>
+        </div>
+        <div class="error-msg" id="errm4">Please describe what you know about their work before continuing.</div>
+        <div class="btn-row">
+          <button class="btn btn-outline" onclick="advanceAP(-1)">← Back</button>
+          <button class="btn btn-primary" onclick="advanceAP(1)">Next →</button>
+        </div>
+      </div>
+
+      <!-- Mentorship Sub-step 5: Prepare for the Meeting -->
+      <div class="ap-step" id="apm5">
+        <div class="ap-step-label">Step 5 of 6</div>
+        <h3>📋 Prepare for the Meeting</h3>
+        <div class="ap-context">If a professor agrees to meet, treat it like a professional conversation. Prepared students make a strong impression and get more useful guidance.</div>
+        <div class="field-group">
+          <label>List 3–5 focused questions you would bring to the meeting</label>
+          <textarea id="mentMeeting" placeholder="e.g., 1. What qualities do you look for in a research assistant? 2. What did your path to academia look like? 3. What would you recommend I read? 4. What's the most common mistake students make when applying to PhD programs?"></textarea>
+        </div>
+        <div class="error-msg" id="errm5">Please write your meeting questions before continuing.</div>
+        <div class="btn-row">
+          <button class="btn btn-outline" onclick="advanceAP(-1)">← Back</button>
+          <button class="btn btn-primary" onclick="advanceAP(1)">Next →</button>
+        </div>
+      </div>
+
+      <!-- Mentorship Sub-step 6: Act on Their Advice -->
+      <div class="ap-step" id="apm6">
+        <div class="ap-step-label">Step 6 of 6</div>
+        <h3>📈 Act on Their Advice</h3>
+        <div class="ap-context">The relationship deepens when you actually do what your mentor suggests and report back. Following through is what turns a one-time meeting into an ongoing mentorship.</div>
+        <div class="field-group">
+          <label>What kind of advice do you expect to receive — and what specific action will you commit to taking after the meeting?</label>
+          <textarea id="mentFollowup" placeholder="e.g., I expect advice on which graduate programs to research. I'll commit to making a list of five programs and emailing my mentor an update within two weeks of our meeting…"></textarea>
+        </div>
+        <div class="error-msg" id="errm6">Please describe how you'll act on their advice before continuing.</div>
+        <div class="btn-row">
+          <button class="btn btn-outline" onclick="advanceAP(-1)">← Back</button>
+          <button class="btn btn-primary" onclick="advanceAP(1)">Review Your Plan →</button>
+        </div>
+      </div>
+
+      <!-- Final: Completed plan -->
+      <div class="ap-step" id="apFinal">
+        <div style="text-align:center;margin-bottom:1.5rem;">
+          <div style="font-size:2.5rem;margin-bottom:.5rem;">✅</div>
+          <h3 style="font-size:1.25rem;">Your Action Plan is Ready</h3>
+          <p style="font-size:.87rem;color:var(--text-light);margin-top:.3rem;">Review it below, then save it as a PDF to submit on Top Hat.</p>
+        </div>
+        <div class="plan-output" id="planOutput"></div>
+        <div class="btn-row centered">
+          <button class="btn btn-outline" onclick="advanceAP(-1)">← Edit Last Step</button>
+          <button class="btn btn-pdf" onclick="savePDF()">📄 Save as PDF</button>
+        </div>
+        <div style="text-align:center;margin-top:1.5rem;">
+          <button class="btn btn-green" onclick="goToScreen('screen1',1)">↺ Start Over</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</main>
+
+<!-- Hidden print-only area -->
+<div id="printArea"></div>
+
+<script>
+// ─────────────────────────────────────────────
+// DATA
+// ─────────────────────────────────────────────
+const DATA = {
+  course: {
+    label:"Course Content", icon:"📚",
+    color:"#4F46E5", light:"#EEF2FF",
+    gradient:"linear-gradient(135deg,#3730A3,#4F46E5)",
+    techniques:[
+      {
+        id:"self-reference", icon:"🪞",
+        name:"Self-Reference", tagline:"Connect the material to your own life",
+        principle:"You learn better when content feels personally relevant. Before engaging with material, ask yourself: \"What's in this for me?\"",
+        pickLabel:"Choose one sub-strategy to focus on:",
+        strategies:[
+          { id:"sr1", icon:"🎯", label:"Connect to Personal Goals",
+            tagline:"Link this topic to where you want to go",
+            detail:"Before each class, ask yourself how the topic connects to your future career or personal interests. This reframes passive note-taking into an active search for relevance — and relevance is what makes information stick.",
+            example:"A student in an I/O Psychology course on motivation reads about Maslow's hierarchy of needs. Instead of memorizing it abstractly, they write in the margin: \"This explains why employees quit — my future HR job depends on understanding this.\" That one connection transforms a dry theory into something personal and memorable." },
+          { id:"sr2", icon:"🧩", label:"Create Personal Examples",
+            tagline:"Make abstract concepts concrete using your own life",
+            detail:"When you encounter a new concept, invent a scenario that involves you, your friends, or experiences you've actually had. Self-generated examples are far easier to recall on exams than textbook definitions.",
+            example:"Studying cognitive biases in social psychology, a student thinks about how they chose their major. They realize they only looked at reviews that confirmed their original preference — that's confirmation bias. Using their own choice as the example makes the concept click and gives them a ready-made exam answer." },
+          { id:"sr3", icon:"🗣️", label:"Teach Someone Else",
+            tagline:"Explaining it forces you to actually understand it",
+            detail:"Pretend you need to explain the topic to a friend or family member who has no background in psychology. You'll quickly discover which parts you actually understand and which parts you've only been nodding along to.",
+            example:"A student explains classical conditioning to their roommate using the roommate's habit of reaching for their phone every time they hear a notification sound. Finding a real, relatable example deepens the student's own understanding far more than rereading the chapter — and the roommate now understands Pavlov too." }
+        ]
+      },
+      {
+        id:"job-crafting", icon:"🔧",
+        name:"Job Crafting Techniques", tagline:"Apply workplace science to your study sessions",
+        principle:"The Job Characteristics Model identifies features that make work engaging. You can apply these same principles to your study sessions to boost motivation and satisfaction.",
+        pickLabel:"Choose one characteristic to build into your studying:",
+        strategies:[
+          { id:"jc1", icon:"🎨", label:"Skill Variety",
+            tagline:"Mix up your methods so studying stays engaging",
+            detail:"Studying the same way every time depletes motivation quickly. Before each study session, deliberately plan to use at least three different techniques — this keeps your brain engaged and targets the same material from different angles.",
+            example:"Before a learning & memory exam, a student plans three methods: (1) re-read notes with color highlights, (2) draw a concept map linking all theories, (3) quiz themselves with flashcards. Using all three in one session keeps the 90-minute study block from feeling monotonous and leads to better retention across the material." },
+          { id:"jc2", icon:"🌍", label:"Task Significance",
+            tagline:"Remind yourself why this material actually matters",
+            detail:"When work feels meaningful, people invest more effort. Reflect on the real-world impact of what you're studying — on your career, on the field, on people's lives. This reflection significantly increases dedication.",
+            example:"A student studying statistics for their research methods class feels completely unmotivated — until they pause and reflect: \"Psychologists use this to test whether therapy actually works. My future clients need me to get this right.\" That reframe shifts their attitude and they finish the problem set without dreading every question." },
+          { id:"jc3", icon:"🧭", label:"Autonomy",
+            tagline:"Own your environment and your choices",
+            detail:"Exercising control over how you work — where, when, and in what conditions — increases your sense of ownership over the task. Small choices about your environment signal to your brain that this is something you chose, not something imposed on you.",
+            example:"Instead of studying at the library because \"everyone does,\" a student decides to work at a local coffee shop on Tuesday mornings, breaks each chapter into three 20-minute chunks, and rewards themselves with a short walk after each one. Making those choices transforms a chore into something that feels owned — and their productivity noticeably improves." }
+        ]
+      },
+      {
+        id:"self-efficacy", icon:"💪",
+        name:"Building Self-Efficacy", tagline:"Confidence is a skill — here's how to build it",
+        principle:"People work best when they feel capable. High self-efficacy leads to greater effort, persistence, and resilience — and you can deliberately cultivate it using evidence-based strategies.",
+        pickLabel:"Choose one strategy to boost your confidence:",
+        strategies:[
+          { id:"se1", icon:"🏆", label:"Mastery Experiences",
+            tagline:"Start with a win to build momentum",
+            detail:"The most powerful way to build confidence is to succeed at something. When facing a difficult assignment, start with the parts you find easiest or most enjoyable. Completing that section creates a sense of accomplishment that carries you into the harder sections.",
+            example:"Faced with a 10-page research paper, a student starts by writing the literature review summary — the section they know best. Completing it in 45 minutes gives them a tangible sense of progress and the confidence to tackle the trickier sections, like the introduction and thesis argument they'd been avoiding all week." },
+          { id:"se2", icon:"💬", label:"Verbal Persuasion",
+            tagline:"Let others remind you what you're good at",
+            detail:"Being told by someone credible that you have the ability to succeed can meaningfully boost your confidence. Actively seek out this kind of encouragement — and then use it. Ask a professor, TA, or classmate what strengths they've noticed in your work.",
+            example:"After struggling with a research methods assignment, a student visits office hours and asks their professor what skills they've shown in the course so far. The professor highlights their strong grasp of APA formatting and their clear writing. The student then actively applies those recognized strengths to the parts of the assignment they've been avoiding." },
+          { id:"se3", icon:"🔄", label:"Reinterpreting Feelings",
+            tagline:"Anxiety can be fuel — if you reframe it",
+            detail:"How you interpret your physical state during stressful situations affects your performance. Research shows that reframing anxiety as excitement — rather than trying to calm down — leads to better performance, because both states share the same physiological arousal.",
+            example:"Before a class presentation, a student notices their heart racing and palms sweating. Instead of thinking \"I'm going to freeze,\" they deliberately reframe it: \"My body is getting ready to perform — I'm excited.\" Studies on this exact technique show that people who reframe anxiety as excitement perform better and feel more confident than those who try to suppress their nerves." }
+        ]
+      }
+    ]
+  },
+
+  faculty: {
+    label:"Faculty Support", icon:"🎓",
+    color:"#059669", light:"#ECFDF5",
+    gradient:"linear-gradient(135deg,#065F46,#059669)",
+    techniques:[
+      {
+        id:"mentorship", icon:"👨‍🏫",
+        name:"Active Mentorship Seeking", tagline:"Learn from people who've already succeeded",
+        principle:"We learn new behaviors by observing successful people. A faculty mentor gives you access to knowledge, skills, and professional norms you can't get from a textbook.",
+        pickLabel:"Explore a step to learn more — then build your plan around the full process:",
+        strategies:[
+          { id:"ms1", icon:"🎯", label:"Define Your Goals",
+            tagline:"Know what you want before you reach out",
+            detail:"Mentorship works best when you arrive with clear objectives. Think specifically about what you want to achieve — career guidance, research experience, graduate school advice — and write it down. This specificity makes your outreach compelling and your meetings productive.",
+            example:"A junior psychology major writes: \"I want guidance on applying to graduate programs in clinical psychology and understanding what research experience I need before applying.\" When she emails a professor with this focused request, she gets a meeting scheduled within a week — compared to a vague \"I'd love to connect\" message from another student that went unanswered." },
+          { id:"ms2", icon:"🔍", label:"Identify Potential Mentors",
+            tagline:"Find faculty whose work aligns with your goals",
+            detail:"Look at your department's faculty profiles, course syllabi, and recent publications. You're looking for someone whose research interests, professional experience, or career path aligns with where you want to go — not just whoever seems approachable.",
+            example:"A student interested in organizational psychology searches the department website and finds a professor whose lab studies workplace well-being — exactly their area of interest. They also note a professor who co-authored a chapter on a topic they've been reading about independently. Having two options means one declined invitation won't end the search." },
+          { id:"ms3", icon:"📖", label:"Do Your Homework",
+            tagline:"Read their work before reaching out",
+            detail:"Before emailing a professor, learn about their research. Read one or two of their recent papers, or at least the abstracts. Then reference something specific in your outreach. This shows genuine interest rather than flattery and signals that you're worth a meeting.",
+            example:"Before emailing a professor, a student reads their most recent publication and finds a specific finding to mention: \"I was intrigued by your finding that autonomy support moderates the relationship between burnout and turnover intentions — I'd love to understand how that might apply in educational settings.\" That specificity gets a reply within 24 hours." },
+          { id:"ms4", icon:"📋", label:"Prepare for the Meeting",
+            tagline:"Show up with questions, not just enthusiasm",
+            detail:"If a professor agrees to meet, treat it like a professional conversation. Prepare 4–5 focused questions and have a clear sense of what you're hoping to get out of the meeting. Organized students make a strong impression and get more useful guidance.",
+            example:"A student prepares five questions for a 20-minute meeting: What qualities do you look for in a research assistant? What did your path to academia look like? What would you recommend I read? What's the most common mistake students make when applying to PhD programs? This preparation makes the meeting substantive and memorable for both people." },
+          { id:"ms5", icon:"📈", label:"Act on Their Advice",
+            tagline:"Following through is what builds a real relationship",
+            detail:"The relationship deepens when you actually do what your mentor suggests and then report back. Progress demonstrates that you're serious. Most mentors are generous with their time for students who follow through; they quickly lose interest in students who don't.",
+            example:"A professor advises a student to take a statistics elective before applying to PhD programs. At their next meeting two months later, the student says: \"I enrolled in the stats elective you suggested — it's already clarifying my research design ideas.\" Following through transforms a one-time meeting into an ongoing mentorship." }
+        ]
+      },
+      {
+        id:"networking", icon:"🌐",
+        name:"Strategic Networking", tagline:"Build relationships that open future doors",
+        principle:"A network of relationships gives you access to opportunities, resources, and support — and the act of building it develops valuable professional skills you'll use throughout your career.",
+        pickLabel:"Choose one strategy to start building your network:",
+        strategies:[
+          { id:"nw1", icon:"🚪", label:"Attend Office Hours",
+            tagline:"The easiest and most underused opportunity in college",
+            detail:"Office hours are one of the most underused resources in higher education. You don't need a question about a grade to go — showing genuine interest in a professor's subject area is reason enough, and professors often share opportunities they wouldn't announce in class.",
+            example:"A student who doesn't need grade help visits a professor's office hours to ask about their current research project. During the conversation, the professor mentions they're looking for an undergraduate research assistant for next semester and invites the student to apply — an opportunity the student never would have heard about any other way." },
+          { id:"nw2", icon:"✋", label:"Participate Visibly in Class",
+            tagline:"Ask one thoughtful question per class",
+            detail:"Consistent, thoughtful participation — even one good question or comment per class — helps professors see you as an engaged learner. This is often the first step in a relationship that leads to research opportunities, recommendations, or informal mentorship.",
+            example:"A student commits to asking one question per class based on the assigned readings. By mid-semester, the professor invites them to stay after class to discuss a related paper they thought the student would find interesting. That conversation leads to the student joining an ongoing research project." },
+          { id:"nw3", icon:"🏛️", label:"Join Relevant Organizations",
+            tagline:"Find your people — and the faculty who advise them",
+            detail:"Psychology clubs, honor societies like Psi Chi, and research groups connect you naturally with faculty advisors and like-minded peers. Showing up consistently signals commitment, which is exactly what faculty look for when selecting research assistants or writing recommendation letters.",
+            example:"A student joins the campus Psi Chi chapter and attends the first meeting, where the faculty advisor — a professor they had never met — mentions that she's looking for undergraduate research assistants for a study on academic stress. The student applies and gets the position, along with a close working relationship that leads to a strong graduate school recommendation." },
+          { id:"nw4", icon:"📧", label:"Follow Up After Interactions",
+            tagline:"A two-sentence email keeps relationships alive",
+            detail:"Most students leave a good interaction with a professor and do nothing. A brief, specific follow-up email does two things: it shows professionalism, and it keeps you top of mind for the next time that professor has an opportunity to share.",
+            example:"After a productive office hours visit, a student sends: \"Thank you for the book recommendation — I started reading it and the section on implicit bias connects directly to our group project. I really appreciate your time.\" Brief, specific, and professional. The professor remembers this student when a research assistant position opens three weeks later." }
+        ]
+      }
+    ]
+  },
+
+  peer: {
+    label:"Peer Interaction", icon:"🤝",
+    color:"#7C3AED", light:"#F5F3FF",
+    gradient:"linear-gradient(135deg,#5B21B6,#7C3AED)",
+    techniques:[
+      {
+        id:"study-groups", icon:"👥",
+        name:"Facilitated Study Groups", tagline:"Turn a bad study group into a great one",
+        principle:"Most study groups fail due to lack of structure. Tuckman's Group Development Model gives you a roadmap — Form → Storm → Norm → Perform — for building a high-functioning group.",
+        pickLabel:"Explore a stage — then build your plan around the full process:",
+        strategies:[
+          { id:"sg1", icon:"🤝", label:"Forming — Get Aligned",
+            tagline:"Set up the group for success from day one",
+            detail:"The forming stage is where groups either set themselves up for success or plant the seeds of future dysfunction. Don't skip the logistics. A 20-minute investment in clear goals, ground rules, and shared expectations prevents weeks of frustration later.",
+            example:"At a first study group meeting for a social psychology midterm, four students spend 20 minutes agreeing on: meeting every Sunday at 2pm, each person summarizing one chapter per week, and phones going face-down during study time. These norms feel minor, but they prevent the three most common reasons study groups dissolve." },
+          { id:"sg2", icon:"⚡", label:"Storming — Address Conflict Early",
+            tagline:"Conflict is normal — handle it before it escalates",
+            detail:"Conflict is a predictable part of any group's development, not a sign the group is failing. The groups that survive this stage are the ones that address disagreements directly rather than letting resentment build until someone quietly stops showing up.",
+            example:"Two weeks into a study group, there's disagreement about whether to use flashcards or discussion-based review. Instead of one person silently quitting, the group proposes a compromise: 30 minutes of flashcard review followed by 30 minutes of discussion. This agreement turns a potential breakup into a stronger norm the group can use all semester." },
+          { id:"sg3", icon:"📏", label:"Norming — Establish the Rules",
+            tagline:"Shared expectations create real cohesion",
+            detail:"Norming is when a group develops a genuine sense of how it operates — and members start to feel a sense of belonging. In a study group, this looks like everyone knowing what \"prepared\" means, how much talking is too much, and how to handle it when someone falls behind.",
+            example:"By week three, the group has established explicit norms: come having read the material, meetings start at 2pm exactly (not 2:15), and if you can't make it, you notify the group by noon that day. These rules create psychological safety — everyone knows what to expect, and the quieter members start participating more because the structure protects them." },
+          { id:"sg4", icon:"🚀", label:"Performing — Execute Together",
+            tagline:"This is where real learning happens",
+            detail:"A performing group operates efficiently and productively. Members focus on the material rather than group dynamics, and everyone contributes. In a study group, this looks like a well-oiled division of labor — quizzing each other, filling in gaps, and building on each other's understanding.",
+            example:"By week four before the final exam, the group divides the remaining chapters, creates a shared Google Doc with practice questions, and runs a mock exam session. Each member teaches their assigned section and fields questions. Their scores on the final significantly exceed their scores on the first midterm, which they studied for alone." }
+        ]
+      },
+      {
+        id:"peer-teaching", icon:"🏫",
+        name:"Peer Teaching Sessions", tagline:"The best way to learn something is to teach it",
+        principle:"Teaching forces deep understanding. When group members take turns presenting to each other, everyone benefits — from having to explain it clearly and from hearing varied perspectives on the same material.",
+        pickLabel:"Explore a step to learn more about the peer teaching process:",
+        strategies:[
+          { id:"pt1", icon:"📝", label:"Assign Topics",
+            tagline:"Give each person ownership of one area",
+            detail:"Dividing the material so each person becomes the group's expert on one topic creates accountability and variety. People learn the material they teach far more deeply than the material they just review — and the group benefits from having someone who really knows each area.",
+            example:"For a developmental psychology exam, four students divide the main theories: one takes Piaget's stages, one takes Vygotsky, one takes Erikson's psychosocial stages, and one takes Bowlby's attachment theory. Each person becomes the group's go-to expert for their area — and everyone learns all four theories from someone who genuinely understands them." },
+          { id:"pt2", icon:"🔬", label:"Prepare Deeply",
+            tagline:"Go beyond the textbook to really own your topic",
+            detail:"Preparation for peer teaching should go deeper than just rereading your notes. Look for real-world examples, case studies, or a short video that illustrates the concept. The goal is to understand it well enough to answer unexpected questions and explain it multiple ways.",
+            example:"The student assigned Vygotsky's theory finds a short video showing the Zone of Proximal Development in action in a tutoring session, and prepares two examples: one from tutoring and one from sports coaching. When a group member asks a question the student hadn't anticipated, their deeper preparation lets them handle it — and the whole group remembers the concept better for it." },
+          { id:"pt3", icon:"🎤", label:"Present Interactively",
+            tagline:"Engage the group — don't just lecture at them",
+            detail:"The most effective peer teaching isn't a monologue — it's a conversation. Ask questions, run a short activity, and invite the group to apply the concept themselves. This turns passive listening into active processing, which is what actually creates long-term memory.",
+            example:"Instead of just explaining classical conditioning, a student plays a short audio clip of a classic experiment, then asks everyone to think of a conditioned response in their own life. Three people share examples. The discussion that follows — including one student connecting it to social media notifications — produces more learning than any lecture could." },
+          { id:"pt4", icon:"📊", label:"Give and Get Feedback",
+            tagline:"Feedback after each session improves the next one",
+            detail:"A brief feedback round after each teaching session helps the presenter improve and signals to everyone that quality matters. The group should focus on what was clear, what could be clearer, and one concrete suggestion. Keep it brief and specific — vague compliments don't help anyone.",
+            example:"After a 10-minute lesson on cognitive dissonance, the group gives feedback: \"Your real-world examples were really clear — we got a little lost in the transition to the research section, and a simple roadmap at the start might help.\" The presenter uses this feedback at the next session, and the group noticeably engages more with the material." }
+        ]
+      },
+      {
+        id:"peer-feedback", icon:"💬",
+        name:"Peer Feedback Systems", tagline:"Give and receive feedback that actually helps",
+        principle:"Constructive feedback is one of the most valuable college skills. A structured system makes peer feedback useful and supportive rather than vague or uncomfortable.",
+        pickLabel:"Explore a step to learn more about the feedback process:",
+        strategies:[
+          { id:"pf1", icon:"🌱", label:"Set the Tone",
+            tagline:"Frame feedback as growth, not judgment",
+            detail:"The mindset your group brings to feedback shapes everything. Groups that frame feedback as \"how we help each other get better\" produce far more useful and honest responses than groups where feedback feels like grading. Establishing this norm at the start is worth the two minutes it takes.",
+            example:"Before exchanging drafts for the first time, the group agrees: \"We're here to help each other improve, not to judge each other's work. Our goal is to find one thing each person can strengthen.\" This reframe helps the two quieter group members give honest feedback they would have held back otherwise — and the resulting comments are markedly more useful." },
+          { id:"pf2", icon:"🔄", label:"Exchange Work",
+            tagline:"Review someone else's work before the session",
+            detail:"Effective peer feedback doesn't happen in real time — it requires preparation. Exchange assignments, drafts, or presentations ahead of the session so reviewers have time to read carefully and form specific, considered observations rather than first impressions.",
+            example:"In a research methods class, each student emails their hypothesis and methodology section to one group member the night before the session. The extra time means reviewers arrive with annotated notes rather than skimming the paper for the first time during the meeting — and the feedback is measurably more substantive." },
+          { id:"pf3", icon:"📋", label:"Use a Guided Review",
+            tagline:"Specific criteria produce specific feedback",
+            detail:"Without structure, peer feedback defaults to \"it's pretty good\" or \"I liked it.\" A simple review guide that focuses attention on specific criteria transforms vague impressions into actionable comments. You don't need a formal rubric — three focused questions are enough.",
+            example:"The group uses three questions for reviewing research papers: (1) Is the hypothesis clearly stated? (2) Is the methodology appropriate for the research question? (3) Are claims supported by cited evidence? These criteria direct attention to what actually matters, and the resulting comments are specific enough to be actionable rather than just reassuring." },
+          { id:"pf4", icon:"🥪", label:"Use the Sandwich Method",
+            tagline:"Positive → Specific suggestion → Positive",
+            detail:"The sandwich method — opening with something genuine and positive, giving a specific constructive suggestion in the middle, and closing with encouragement — makes feedback easier to give and far easier to receive. The structure prevents feedback from feeling like a personal attack.",
+            example:"\"Your introduction really hooked me with that opening statistic — that was a strong choice. I think the transition between the literature review and your hypothesis could use a bridging sentence to make the logic clearer. But your conclusion is genuinely strong and ties everything back to the opening really well.\" That feedback is specific, balanced, and actionable — the writer knows exactly what to do." },
+          { id:"pf5", icon:"🔁", label:"Follow Up",
+            tagline:"Closing the loop makes peer feedback worth giving",
+            detail:"Peer feedback only reinforces itself if reviewers see that their comments made a difference. A brief follow-up at the next meeting — where each person shares one change they made — validates the effort of reviewing and motivates the group to keep giving honest, useful feedback.",
+            example:"At the following group meeting, each student shares one revision they made based on feedback. One student added a bridging paragraph; another strengthened the evidence in their discussion section. Sharing these changes makes reviewers feel like their effort mattered — and the next round of feedback is more honest and specific than the first." }
+        ]
+      }
+    ]
+  }
+};
+
+// ─────────────────────────────────────────────
+// SKILL VARIETY TECHNIQUES
+// ─────────────────────────────────────────────
+const SV_TECHNIQUES = [
+  { id:'sv1', icon:'🃏', label:'Flashcards',                   desc:'Test yourself on key terms and definitions' },
+  { id:'sv2', icon:'🤖', label:'AI-Generated Practice Qs',     desc:'Use AI to generate multiple-choice questions from your notes' },
+  { id:'sv3', icon:'🗺️', label:'Concept Map',                  desc:'Draw a visual map linking all theories and ideas' },
+  { id:'sv4', icon:'✏️', label:'Rewrite Notes from Memory',    desc:'Close your notes and rewrite the key points in your own words' },
+  { id:'sv5', icon:'🗣️', label:'Teach a Classmate',            desc:'Explain the material out loud to someone else' },
+  { id:'sv6', icon:'📝', label:'Practice Problems / Past Exams',desc:'Work through practice questions or old exam items' },
+  { id:'sv7', icon:'📊', label:'Visual Summary',               desc:'Create a chart, timeline, or diagram of the content' },
+  { id:'sv8', icon:'🎙️', label:'Record & Replay',              desc:'Record yourself explaining a concept and listen back' },
+  { id:'sv9', icon:'🎨', label:'Color-Code & Annotate',        desc:'Highlight and label your notes by theme or concept' },
+  { id:'sv10',icon:'🧠', label:'Mnemonics & Memory Devices',   desc:'Create acronyms, rhymes, or associations for key ideas' },
+];
+
+// ─────────────────────────────────────────────
+// STATE
+// ─────────────────────────────────────────────
+let curTopic = null, curTechnique = null, curStrategy = null;
+let apSubStep = 1;
+let apMode = 'standard'; // 'standard' | 'mentorship' | 'skill-variety'
+const svSelected = new Set();
+
+function populateSVGrid() {
+  svSelected.clear();
+  document.getElementById('svGrid').innerHTML = SV_TECHNIQUES.map(t => `
+    <div class="sv-card" data-id="${t.id}" onclick="toggleSV('${t.id}')">
+      <span class="sv-check">✓</span>
+      <div class="sv-icon">${t.icon}</div>
+      <h4>${t.label}</h4>
+      <div class="sv-desc">${t.desc}</div>
+    </div>`).join('');
+  updateSVCards();
+}
+
+function toggleSV(id) {
+  if (svSelected.has(id)) {
+    svSelected.delete(id);
+  } else {
+    if (svSelected.size >= 3) return;
+    svSelected.add(id);
+  }
+  updateSVCards();
+}
+
+function updateSVCards() {
+  const maxed = svSelected.size >= 3;
+  document.querySelectorAll('.sv-card').forEach(card => {
+    const sel = svSelected.has(card.dataset.id);
+    card.classList.toggle('sv-selected', sel);
+    card.classList.toggle('sv-disabled', !sel && maxed);
+  });
+  document.getElementById('svTally').innerHTML =
+    `Selected: <strong>${svSelected.size} / 3</strong>${svSelected.size === 3 ? ' — max reached' : ''}`;
+}
+
+// ─────────────────────────────────────────────
+// NAVIGATION
+// ─────────────────────────────────────────────
+function goToScreen(id, progressStep) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  updateProgress(progressStep);
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function updateProgress(step) {
+  for (let i = 1; i <= 4; i++) {
+    const c = document.getElementById('sc' + i);
+    const l = document.getElementById('sl' + i);
+    c.className = 'step-circle';
+    l.className = 'step-label';
+    if (i < step)       { c.classList.add('done');   c.textContent = '✓'; l.classList.add('done'); }
+    else if (i === step){ c.classList.add('active'); c.textContent = i;  l.classList.add('active'); }
+    else                { c.textContent = i; }
+  }
+  for (let i = 1; i <= 3; i++) {
+    const cn = document.getElementById('cn' + i);
+    cn.className = 'step-connector' + (i < step ? ' done' : '');
+  }
+}
+
+// ─────────────────────────────────────────────
+// STEP 1 → STEP 2
+// ─────────────────────────────────────────────
+function selectTopic(key) {
+  curTopic = key;
+  const topic = DATA[key];
+  const isTwoCols = topic.techniques.length === 2;
+  const list = document.getElementById('techniqueList');
+  list.className = 'technique-grid topic-' + key + (isTwoCols ? ' two-col' : '');
+  list.innerHTML = topic.techniques.map(t => `
+    <div class="technique-card" onclick="selectTechnique('${t.id}')">
+      <div class="tc-icon">${t.icon}</div>
+      <div style="flex:1;min-width:0;">
+        <h3>${t.name}</h3>
+        <div class="tagline">${t.tagline}</div>
+        <div class="preview">${t.principle.substring(0,92).trimEnd()}…</div>
+      </div>
+      <div class="tc-arrow">›</div>
+    </div>`).join('');
+  goToScreen('screen2', 2);
+}
+
+// ─────────────────────────────────────────────
+// STEP 2 → STEP 3a
+// ─────────────────────────────────────────────
+function selectTechnique(id) {
+  curTechnique = DATA[curTopic].techniques.find(t => t.id === id);
+  const topic = DATA[curTopic];
+  const t = curTechnique;
+
+  // Sequential process techniques — show an overview, not selectable cards
+  if (t.id === 'mentorship' || t.id === 'study-groups' || t.id === 'peer-teaching' || t.id === 'peer-feedback') {
+    const isStudyGroup    = t.id === 'study-groups';
+    const isPeerTeaching  = t.id === 'peer-teaching';
+    const isPeerFeedback  = t.id === 'peer-feedback';
+    const stepsLabel = t.id === 'mentorship' ? 'The 5-Step Process' : 'The 4-Step Process';
+    const startFn    = isStudyGroup   ? 'startStudyGroupPlan()'
+                     : isPeerTeaching ? 'startPeerTeachingPlan()'
+                     : isPeerFeedback ? 'startPeerFeedbackPlan()'
+                     : 'startMentorshipPlan()';
+
+    const overviewSteps = isPeerFeedback
+      ? t.strategies.filter(s => ['pf1','pf3','pf4','pf5'].includes(s.id))
+      : t.strategies;
+
+    const stepsHtml = overviewSteps.map((s, i) => `
+      <div class="process-step">
+        <div class="ps-badge" style="background:${topic.color}">${i + 1}</div>
+        <div class="ps-icon">${s.icon}</div>
+        <div>
+          <h4>${s.label}</h4>
+          <div class="ps-tagline">${s.tagline}</div>
+        </div>
+      </div>`).join('');
+
+    document.getElementById('strategyOverview').innerHTML = `
+      <div class="screen-title" style="text-align:left;margin-bottom:1.25rem;">
+        <h2>${t.icon} ${t.name}</h2>
+      </div>
+      <div class="principle-banner" style="background:${topic.light};border-color:${topic.color};">
+        <div class="plabel" style="color:${topic.color}">The Principle</div>
+        <p>${t.principle}</p>
+      </div>
+      <p style="font-size:.82rem;color:var(--text-light);margin-bottom:.85rem;font-weight:600;text-transform:uppercase;letter-spacing:.05em;">${stepsLabel}</p>
+      <div class="process-steps">${stepsHtml}</div>
+      <div class="btn-row centered">
+        <button class="btn btn-primary" onclick="${startFn}">Continue to Action Plan →</button>
+      </div>`;
+
+    goToScreen('screen3a', 3);
+    return;
+  }
+
+  const stratCards = t.strategies.map(s => `
+    <div class="strategy-card" onclick="selectStrategy('${s.id}')">
+      <div class="sc-icon">${s.icon}</div>
+      <div style="flex:1;min-width:0;">
+        <h3>${s.label}</h3>
+        <div class="sc-tagline">${s.tagline}</div>
+      </div>
+      <div class="sc-arrow">›</div>
+    </div>`).join('');
+
+  document.getElementById('strategyOverview').innerHTML = `
+    <div class="screen-title" style="text-align:left;margin-bottom:1.25rem;">
+      <h2>${t.icon} ${t.name}</h2>
+    </div>
+    <div class="principle-banner" style="background:${topic.light};border-color:${topic.color};">
+      <div class="plabel" style="color:${topic.color}">The Principle</div>
+      <p>${t.principle}</p>
+    </div>
+    <p style="font-size:.82rem;color:var(--text-light);margin-bottom:.85rem;font-weight:600;text-transform:uppercase;letter-spacing:.05em;">${t.pickLabel}</p>
+    <div class="strategy-grid topic-${curTopic}">${stratCards}</div>`;
+
+  goToScreen('screen3a', 3);
+}
+
+// ─────────────────────────────────────────────
+// STEP 3a → STEP 3b
+// ─────────────────────────────────────────────
+function selectStrategy(id) {
+  curStrategy = curTechnique.strategies.find(s => s.id === id);
+  const topic = DATA[curTopic];
+  const s = curStrategy;
+
+  document.getElementById('strategyDetail').innerHTML = `
+    <div class="detail-card">
+      <div class="detail-hero" style="background:${topic.gradient}">
+        <div class="breadcrumb">${topic.icon} ${topic.label} · ${curTechnique.name}</div>
+        <h2>${s.icon} ${s.label}</h2>
+        <div class="dtagline">${s.tagline}</div>
+      </div>
+      <div class="detail-body">
+        <div class="detail-section-label">What It Is</div>
+        <div class="detail-text">${s.detail}</div>
+        <div class="example-box">
+          <div class="elabel">Example in a college course</div>
+          <p>${s.example}</p>
+        </div>
+      </div>
+    </div>`;
+
+  goToScreen('screen3b', 3);
+}
+
+// ─────────────────────────────────────────────
+// ACTION PLAN WIZARD
+// ─────────────────────────────────────────────
+function buildApProgress(current) {
+  const total = (apMode === 'mentorship' || apMode === 'skill-variety') ? 7 : 6;
+  let html = '';
+  for (let i = 1; i <= total; i++) {
+    const cls = i < current ? 'done' : i === current ? 'active' : '';
+    html += `<div class="ap-dot ${cls}">${i < current ? '✓' : i === total ? '★' : i}</div>`;
+    if (i < total) html += `<div class="ap-line ${i < current ? 'done' : ''}"></div>`;
+  }
+  document.getElementById('apProgress').innerHTML = html;
+}
+
+function showApStep(n) {
+  document.querySelectorAll('.ap-step').forEach(s => s.classList.remove('active'));
+  let el;
+  if (apMode === 'mentorship') {
+    el = n === 1 ? document.getElementById('ap1')
+       : n === 7 ? document.getElementById('apFinal')
+       : document.getElementById('apm' + n);
+  } else if (apMode === 'skill-variety') {
+    el = n === 1 ? document.getElementById('ap1')
+       : n === 2 ? document.getElementById('apSV2')
+       : n === 7 ? document.getElementById('apFinal')
+       : document.getElementById('ap' + (n - 1)); // steps 3-6 map to ap2-ap5
+  } else if (apMode === 'study-group') {
+    el = n === 1 ? document.getElementById('ap1')
+       : n === 6 ? document.getElementById('apFinal')
+       : document.getElementById('apSG' + n);
+  } else if (apMode === 'peer-teaching') {
+    el = n === 1 ? document.getElementById('ap1')
+       : n === 6 ? document.getElementById('apFinal')
+       : document.getElementById('apPT' + n);
+  } else if (apMode === 'peer-feedback') {
+    el = n === 1 ? document.getElementById('ap1')
+       : n === 6 ? document.getElementById('apFinal')
+       : document.getElementById('apPF' + n);
+  } else {
+    el = n === 6 ? document.getElementById('apFinal') : document.getElementById('ap' + n);
+  }
+  if (el) el.classList.add('active');
+  buildApProgress(n);
+  apSubStep = n;
+}
+
+function startActionPlan() {
+  const topic = DATA[curTopic];
+  const s = curStrategy;
+
+  if (s.id === 'jc1') {
+    apMode = 'skill-variety';
+    document.querySelector('#ap1 .ap-step-label').textContent = 'Step 1 of 6';
+    document.getElementById('screen4BackBtn').textContent = '← Back to Strategy';
+    populateSVGrid();
+  } else {
+    apMode = 'standard';
+    document.querySelector('#ap1 .ap-step-label').textContent = 'Step 1 of 5';
+    document.getElementById('screen4BackBtn').textContent = '← Back to Strategy';
+  }
+
+  document.getElementById('ap2context').innerHTML =
+    `<strong>Topic:</strong> ${topic.label} &nbsp;·&nbsp; <strong>Technique:</strong> ${curTechnique.name} &nbsp;·&nbsp; <strong>Strategy:</strong> ${s.label}`;
+  document.getElementById('ap3context').innerHTML =
+    `<strong>${s.label}</strong> — ${s.tagline}`;
+
+  apSubStep = 1;
+  showApStep(1);
+  goToScreen('screen4', 4);
+}
+
+function startMentorshipPlan() {
+  apMode = 'mentorship';
+  curStrategy = null;
+
+  document.querySelector('#ap1 .ap-step-label').textContent = 'Step 1 of 6';
+  document.getElementById('screen4BackBtn').textContent = '← Back to Overview';
+
+  apSubStep = 1;
+  showApStep(1);
+  goToScreen('screen4', 4);
+}
+
+function startStudyGroupPlan() {
+  apMode = 'study-group';
+  curStrategy = null;
+
+  document.querySelector('#ap1 .ap-step-label').textContent = 'Step 1 of 5';
+  document.getElementById('screen4BackBtn').textContent = '← Back to Overview';
+
+  apSubStep = 1;
+  showApStep(1);
+  goToScreen('screen4', 4);
+}
+
+function startPeerTeachingPlan() {
+  apMode = 'peer-teaching';
+  curStrategy = null;
+
+  document.querySelector('#ap1 .ap-step-label').textContent = 'Step 1 of 5';
+  document.getElementById('screen4BackBtn').textContent = '← Back to Overview';
+
+  apSubStep = 1;
+  showApStep(1);
+  goToScreen('screen4', 4);
+}
+
+function startPeerFeedbackPlan() {
+  apMode = 'peer-feedback';
+  curStrategy = null;
+
+  document.querySelector('#ap1 .ap-step-label').textContent = 'Step 1 of 5';
+  document.getElementById('screen4BackBtn').textContent = '← Back to Overview';
+
+  apSubStep = 1;
+  showApStep(1);
+  goToScreen('screen4', 4);
+}
+
+function screen4Back() {
+  if (['mentorship','study-group','peer-teaching','peer-feedback'].includes(apMode))
+    goToScreen('screen3a', 3);
+  else goToScreen('screen3b', 3);
+}
+
+function getNames() {
+  return [0,1,2,3].map(i => document.getElementById('name' + i).value.trim()).filter(Boolean);
+}
+
+
+function advanceAP(direction) {
+  const next = apSubStep + direction;
+  const finalStep = (apMode === 'mentorship' || apMode === 'skill-variety') ? 7 : 6;
+
+  if (direction > 0) {
+    // Step 1: names (all modes)
+    if (apSubStep === 1) {
+      document.getElementById('err1').style.display = 'none';
+      if (getNames().length === 0) { document.getElementById('err1').style.display = 'block'; return; }
+    }
+
+    if (apMode === 'mentorship') {
+      const mFields = { 2:['mentGoal','errm2'], 3:['mentMentor','errm3'], 4:['mentResearch','errm4'],
+                        5:['mentMeeting','errm5'], 6:['mentFollowup','errm6'] };
+      if (mFields[apSubStep]) {
+        const [fid, eid] = mFields[apSubStep];
+        document.getElementById(eid).style.display = 'none';
+        if (!document.getElementById(fid).value.trim()) {
+          document.getElementById(eid).style.display = 'block'; return;
+        }
+      }
+    } else if (apMode === 'peer-feedback') {
+      const pfFields = { 2:['pfTone','errPF2'], 3:['pfReview','errPF3'],
+                         4:['pfSandwich','errPF4'], 5:['pfFollowup','errPF5'] };
+      if (pfFields[apSubStep]) {
+        const [fid, eid] = pfFields[apSubStep];
+        document.getElementById(eid).style.display = 'none';
+        if (!document.getElementById(fid).value.trim()) {
+          document.getElementById(eid).style.display = 'block'; return;
+        }
+      }
+    } else if (apMode === 'peer-teaching') {
+      const ptFields = { 2:['ptTopics','errPT2'], 3:['ptPrep','errPT3'],
+                         4:['ptPresent','errPT4'], 5:['ptFeedback','errPT5'] };
+      if (ptFields[apSubStep]) {
+        const [fid, eid] = ptFields[apSubStep];
+        document.getElementById(eid).style.display = 'none';
+        if (!document.getElementById(fid).value.trim()) {
+          document.getElementById(eid).style.display = 'block'; return;
+        }
+      }
+    } else if (apMode === 'study-group') {
+      const sgFields = { 2:['sgForming','errSG2'], 3:['sgStorming','errSG3'],
+                         4:['sgNorming','errSG4'], 5:['sgPerforming','errSG5'] };
+      if (sgFields[apSubStep]) {
+        const [fid, eid] = sgFields[apSubStep];
+        document.getElementById(eid).style.display = 'none';
+        if (!document.getElementById(fid).value.trim()) {
+          document.getElementById(eid).style.display = 'block'; return;
+        }
+      }
+    } else if (apMode === 'skill-variety') {
+      if (apSubStep === 2) {
+        document.getElementById('errSV').style.display = 'none';
+        if (svSelected.size === 0) { document.getElementById('errSV').style.display = 'block'; return; }
+      }
+      // steps 3-6 map to standard fields (offset by 1)
+      const svFields = { 3:['apWhy','err2'], 4:['apGoal','err3'], 5:['apWhen','err4'], 6:['apSuccess','err5'] };
+      if (svFields[apSubStep]) {
+        const [fid, eid] = svFields[apSubStep];
+        document.getElementById(eid).style.display = 'none';
+        if (!document.getElementById(fid).value.trim()) {
+          document.getElementById(eid).style.display = 'block'; return;
+        }
+      }
+    } else {
+      const stdFields = { 2:['apWhy','err2'], 3:['apGoal','err3'], 4:['apWhen','err4'], 5:['apSuccess','err5'] };
+      if (stdFields[apSubStep]) {
+        const [fid, eid] = stdFields[apSubStep];
+        document.getElementById(eid).style.display = 'none';
+        if (!document.getElementById(fid).value.trim()) {
+          document.getElementById(eid).style.display = 'block'; return;
+        }
+      }
+    }
+  }
+
+  const target = apSubStep === finalStep && direction < 0 ? finalStep - 1 : next;
+  if (target === finalStep) buildPlanOutput();
+  showApStep(target);
+  document.querySelector('.ap-card').scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+function buildPlanOutput() {
+  const topic = DATA[curTopic];
+  const names = getNames();
+  const today = new Date().toLocaleDateString('en-US', { year:'numeric', month:'long', day:'numeric' });
+
+  if (apMode === 'peer-feedback') {
+    const tone     = document.getElementById('pfTone').value.trim();
+    const review   = document.getElementById('pfReview').value.trim();
+    const sandwich = document.getElementById('pfSandwich').value.trim();
+    const followup = document.getElementById('pfFollowup').value.trim();
+
+    document.getElementById('planOutput').innerHTML = `
+      <h3>📋 Peer Feedback Action Plan — Peer Feedback Systems</h3>
+      <div class="plan-row">
+        <div class="pr-label">Group Members</div>
+        <div class="pr-val badge-row">${names.map(n => `<span class="plan-badge">👤 ${n}</span>`).join('')}</div>
+      </div>
+      <div class="plan-row">
+        <div class="pr-label">Topic · Technique</div>
+        <div class="pr-val">${topic.label} → ${curTechnique.name}</div>
+      </div>
+      <div class="plan-row">
+        <div class="pr-label">🌱 Step 1 — Set the Tone</div>
+        <div class="pr-val">${tone}</div>
+      </div>
+      <div class="plan-row">
+        <div class="pr-label">📋 Step 2 — Use a Guided Review</div>
+        <div class="pr-val">${review}</div>
+      </div>
+      <div class="plan-row">
+        <div class="pr-label">🥪 Step 3 — Use the Sandwich Method</div>
+        <div class="pr-val">${sandwich}</div>
+      </div>
+      <div class="plan-row">
+        <div class="pr-label">🔁 Step 4 — Follow Up</div>
+        <div class="pr-val">${followup}</div>
+      </div>
+      <div class="plan-row" style="margin-bottom:0;">
+        <div class="pr-label">Date</div>
+        <div class="pr-val">${today}</div>
+      </div>`;
+    return;
+  }
+
+  if (apMode === 'peer-teaching') {
+    const topics   = document.getElementById('ptTopics').value.trim();
+    const prep     = document.getElementById('ptPrep').value.trim();
+    const present  = document.getElementById('ptPresent').value.trim();
+    const feedback = document.getElementById('ptFeedback').value.trim();
+
+    document.getElementById('planOutput').innerHTML = `
+      <h3>📋 Peer Teaching Action Plan — Peer Teaching Sessions</h3>
+      <div class="plan-row">
+        <div class="pr-label">Group Members</div>
+        <div class="pr-val badge-row">${names.map(n => `<span class="plan-badge">👤 ${n}</span>`).join('')}</div>
+      </div>
+      <div class="plan-row">
+        <div class="pr-label">Topic · Technique</div>
+        <div class="pr-val">${topic.label} → ${curTechnique.name}</div>
+      </div>
+      <div class="plan-row">
+        <div class="pr-label">📝 Step 1 — Assign Topics</div>
+        <div class="pr-val">${topics}</div>
+      </div>
+      <div class="plan-row">
+        <div class="pr-label">🔬 Step 2 — Prepare Deeply</div>
+        <div class="pr-val">${prep}</div>
+      </div>
+      <div class="plan-row">
+        <div class="pr-label">🎤 Step 3 — Present Interactively</div>
+        <div class="pr-val">${present}</div>
+      </div>
+      <div class="plan-row">
+        <div class="pr-label">📊 Step 4 — Give and Get Feedback</div>
+        <div class="pr-val">${feedback}</div>
+      </div>
+      <div class="plan-row" style="margin-bottom:0;">
+        <div class="pr-label">Date</div>
+        <div class="pr-val">${today}</div>
+      </div>`;
+    return;
+  }
+
+  if (apMode === 'study-group') {
+    const forming    = document.getElementById('sgForming').value.trim();
+    const storming   = document.getElementById('sgStorming').value.trim();
+    const norming    = document.getElementById('sgNorming').value.trim();
+    const performing = document.getElementById('sgPerforming').value.trim();
+
+    document.getElementById('planOutput').innerHTML = `
+      <h3>📋 Study Group Action Plan — Facilitated Study Groups</h3>
+      <div class="plan-row">
+        <div class="pr-label">Group Members</div>
+        <div class="pr-val badge-row">${names.map(n => `<span class="plan-badge">👤 ${n}</span>`).join('')}</div>
+      </div>
+      <div class="plan-row">
+        <div class="pr-label">Topic · Technique</div>
+        <div class="pr-val">${topic.label} → ${curTechnique.name}</div>
+      </div>
+      <div class="plan-row">
+        <div class="pr-label">🤝 Stage 1 — Forming</div>
+        <div class="pr-val">${forming}</div>
+      </div>
+      <div class="plan-row">
+        <div class="pr-label">⚡ Stage 2 — Storming</div>
+        <div class="pr-val">${storming}</div>
+      </div>
+      <div class="plan-row">
+        <div class="pr-label">📏 Stage 3 — Norming</div>
+        <div class="pr-val">${norming}</div>
+      </div>
+      <div class="plan-row">
+        <div class="pr-label">🚀 Stage 4 — Performing</div>
+        <div class="pr-val">${performing}</div>
+      </div>
+      <div class="plan-row" style="margin-bottom:0;">
+        <div class="pr-label">Date</div>
+        <div class="pr-val">${today}</div>
+      </div>`;
+    return;
+  }
+
+  if (apMode === 'mentorship') {
+    const goal     = document.getElementById('mentGoal').value.trim();
+    const mentor   = document.getElementById('mentMentor').value.trim();
+    const research = document.getElementById('mentResearch').value.trim();
+    const meeting  = document.getElementById('mentMeeting').value.trim();
+    const followup = document.getElementById('mentFollowup').value.trim();
+
+    document.getElementById('planOutput').innerHTML = `
+      <h3>📋 Mentorship Action Plan — Active Mentorship Seeking</h3>
+      <div class="plan-row">
+        <div class="pr-label">Group Members</div>
+        <div class="pr-val badge-row">${names.map(n => `<span class="plan-badge">👤 ${n}</span>`).join('')}</div>
+      </div>
+      <div class="plan-row">
+        <div class="pr-label">Topic · Technique</div>
+        <div class="pr-val">${topic.label} → ${curTechnique.name}</div>
+      </div>
+      <div class="plan-row">
+        <div class="pr-label">Step 1 — Define Your Goals</div>
+        <div class="pr-val">${goal}</div>
+      </div>
+      <div class="plan-row">
+        <div class="pr-label">Step 2 — Identify a Potential Mentor</div>
+        <div class="pr-val">${mentor}</div>
+      </div>
+      <div class="plan-row">
+        <div class="pr-label">Step 3 — Do Your Homework</div>
+        <div class="pr-val">${research}</div>
+      </div>
+      <div class="plan-row">
+        <div class="pr-label">Step 4 — Prepare for the Meeting</div>
+        <div class="pr-val">${meeting}</div>
+      </div>
+      <div class="plan-row">
+        <div class="pr-label">Step 5 — Act on Their Advice</div>
+        <div class="pr-val">${followup}</div>
+      </div>
+      <div class="plan-row" style="margin-bottom:0;">
+        <div class="pr-label">Date</div>
+        <div class="pr-val">${today}</div>
+      </div>`;
+  } else {
+    const why    = document.getElementById('apWhy').value.trim();
+    const goal   = document.getElementById('apGoal').value.trim();
+    const when   = document.getElementById('apWhen').value.trim();
+    const success= document.getElementById('apSuccess').value.trim();
+    const svRow  = apMode === 'skill-variety'
+      ? `<div class="plan-row">
+           <div class="pr-label">Study Techniques</div>
+           <div class="pr-val badge-row">${[...svSelected].map(id => {
+               const t = SV_TECHNIQUES.find(t => t.id === id);
+               return `<span class="plan-badge">${t.icon} ${t.label}</span>`;
+             }).join('')}</div>
+         </div>` : '';
+
+    document.getElementById('planOutput').innerHTML = `
+      <h3>📋 Action Plan — ${curTechnique.name}: ${curStrategy.label}</h3>
+      <div class="plan-row">
+        <div class="pr-label">Group Members</div>
+        <div class="pr-val badge-row">${names.map(n => `<span class="plan-badge">👤 ${n}</span>`).join('')}</div>
+      </div>
+      <div class="plan-row">
+        <div class="pr-label">Topic · Technique · Strategy</div>
+        <div class="pr-val">${topic.label} → ${curTechnique.name} → ${curStrategy.label}</div>
+      </div>
+      ${svRow}
+      <div class="plan-row">
+        <div class="pr-label">Why We Chose This</div>
+        <div class="pr-val">${why}</div>
+      </div>
+      <div class="plan-row">
+        <div class="pr-label">Our Goal</div>
+        <div class="pr-val">${goal}</div>
+      </div>
+      <div class="plan-row">
+        <div class="pr-label">When &amp; How Often</div>
+        <div class="pr-val">${when}</div>
+      </div>
+      <div class="plan-row">
+        <div class="pr-label">How We'll Know It's Working</div>
+        <div class="pr-val">${success}</div>
+      </div>
+      <div class="plan-row" style="margin-bottom:0;">
+        <div class="pr-label">Date</div>
+        <div class="pr-val">${today}</div>
+      </div>`;
+  }
+}
+
+// ─────────────────────────────────────────────
+// PDF EXPORT
+// ─────────────────────────────────────────────
+function savePDF() {
+  const topic = DATA[curTopic];
+  const names = getNames();
+  const today = new Date().toLocaleDateString('en-US', { year:'numeric', month:'long', day:'numeric' });
+
+  if (apMode === 'peer-feedback') {
+    const tone     = document.getElementById('pfTone').value.trim();
+    const review   = document.getElementById('pfReview').value.trim();
+    const sandwich = document.getElementById('pfSandwich').value.trim();
+    const followup = document.getElementById('pfFollowup').value.trim();
+
+    document.getElementById('printArea').innerHTML = `
+      <div class="pa-header">
+        <h1>Peer Feedback Action Plan: Peer Feedback Systems</h1>
+        <div class="pa-sub">Improving College Through I/O Psychology &nbsp;|&nbsp; ${today}</div>
+      </div>
+      <div class="pa-section">
+        <div class="pa-label">Group Members</div>
+        <div class="pa-value inline-items">${names.map(n => `<span>${n}</span>`).join(' &nbsp;·&nbsp; ')}</div>
+      </div>
+      <hr class="pa-divider">
+      <div class="pa-section">
+        <div class="pa-label">Topic · Technique</div>
+        <div class="pa-value">${topic.label} → ${curTechnique.name}</div>
+      </div>
+      <div class="pa-section">
+        <div class="pa-label">🌱 Step 1 — Set the Tone</div>
+        <div class="pa-value">${tone}</div>
+      </div>
+      <div class="pa-section">
+        <div class="pa-label">📋 Step 2 — Use a Guided Review</div>
+        <div class="pa-value">${review}</div>
+      </div>
+      <div class="pa-section">
+        <div class="pa-label">🥪 Step 3 — Use the Sandwich Method</div>
+        <div class="pa-value">${sandwich}</div>
+      </div>
+      <div class="pa-section">
+        <div class="pa-label">🔁 Step 4 — Follow Up</div>
+        <div class="pa-value">${followup}</div>
+      </div>
+      <div class="pa-footer">Submitted via Top Hat</div>`;
+
+    window.print();
+    return;
+  }
+
+  if (apMode === 'peer-teaching') {
+    const topics   = document.getElementById('ptTopics').value.trim();
+    const prep     = document.getElementById('ptPrep').value.trim();
+    const present  = document.getElementById('ptPresent').value.trim();
+    const feedback = document.getElementById('ptFeedback').value.trim();
+
+    document.getElementById('printArea').innerHTML = `
+      <div class="pa-header">
+        <h1>Peer Teaching Action Plan: Peer Teaching Sessions</h1>
+        <div class="pa-sub">Improving College Through I/O Psychology &nbsp;|&nbsp; ${today}</div>
+      </div>
+      <div class="pa-section">
+        <div class="pa-label">Group Members</div>
+        <div class="pa-value inline-items">${names.map(n => `<span>${n}</span>`).join(' &nbsp;·&nbsp; ')}</div>
+      </div>
+      <hr class="pa-divider">
+      <div class="pa-section">
+        <div class="pa-label">Topic · Technique</div>
+        <div class="pa-value">${topic.label} → ${curTechnique.name}</div>
+      </div>
+      <div class="pa-section">
+        <div class="pa-label">📝 Step 1 — Assign Topics</div>
+        <div class="pa-value">${topics}</div>
+      </div>
+      <div class="pa-section">
+        <div class="pa-label">🔬 Step 2 — Prepare Deeply</div>
+        <div class="pa-value">${prep}</div>
+      </div>
+      <div class="pa-section">
+        <div class="pa-label">🎤 Step 3 — Present Interactively</div>
+        <div class="pa-value">${present}</div>
+      </div>
+      <div class="pa-section">
+        <div class="pa-label">📊 Step 4 — Give and Get Feedback</div>
+        <div class="pa-value">${feedback}</div>
+      </div>
+      <div class="pa-footer">Submitted via Top Hat</div>`;
+
+    window.print();
+    return;
+  }
+
+  if (apMode === 'study-group') {
+    const forming    = document.getElementById('sgForming').value.trim();
+    const storming   = document.getElementById('sgStorming').value.trim();
+    const norming    = document.getElementById('sgNorming').value.trim();
+    const performing = document.getElementById('sgPerforming').value.trim();
+
+    document.getElementById('printArea').innerHTML = `
+      <div class="pa-header">
+        <h1>Study Group Action Plan: Facilitated Study Groups</h1>
+        <div class="pa-sub">Improving College Through I/O Psychology &nbsp;|&nbsp; ${today}</div>
+      </div>
+      <div class="pa-section">
+        <div class="pa-label">Group Members</div>
+        <div class="pa-value inline-items">${names.map(n => `<span>${n}</span>`).join(' &nbsp;·&nbsp; ')}</div>
+      </div>
+      <hr class="pa-divider">
+      <div class="pa-section">
+        <div class="pa-label">Topic · Technique</div>
+        <div class="pa-value">${topic.label} → ${curTechnique.name}</div>
+      </div>
+      <div class="pa-section">
+        <div class="pa-label">🤝 Stage 1 — Forming</div>
+        <div class="pa-value">${forming}</div>
+      </div>
+      <div class="pa-section">
+        <div class="pa-label">⚡ Stage 2 — Storming</div>
+        <div class="pa-value">${storming}</div>
+      </div>
+      <div class="pa-section">
+        <div class="pa-label">📏 Stage 3 — Norming</div>
+        <div class="pa-value">${norming}</div>
+      </div>
+      <div class="pa-section">
+        <div class="pa-label">🚀 Stage 4 — Performing</div>
+        <div class="pa-value">${performing}</div>
+      </div>
+      <div class="pa-footer">Submitted via Top Hat</div>`;
+
+    window.print();
+    return;
+  }
+
+  if (apMode === 'mentorship') {
+    const goal     = document.getElementById('mentGoal').value.trim();
+    const mentor   = document.getElementById('mentMentor').value.trim();
+    const research = document.getElementById('mentResearch').value.trim();
+    const meeting  = document.getElementById('mentMeeting').value.trim();
+    const followup = document.getElementById('mentFollowup').value.trim();
+
+    document.getElementById('printArea').innerHTML = `
+      <div class="pa-header">
+        <h1>Mentorship Action Plan: Active Mentorship Seeking</h1>
+        <div class="pa-sub">Improving College Through I/O Psychology &nbsp;|&nbsp; ${today}</div>
+      </div>
+      <div class="pa-section">
+        <div class="pa-label">Group Members</div>
+        <div class="pa-value inline-items">${names.map(n => `<span>${n}</span>`).join(' &nbsp;·&nbsp; ')}</div>
+      </div>
+      <hr class="pa-divider">
+      <div class="pa-section">
+        <div class="pa-label">Topic · Technique</div>
+        <div class="pa-value">${topic.label} → ${curTechnique.name}</div>
+      </div>
+      <div class="pa-section">
+        <div class="pa-label">Step 1 — Define Your Goals</div>
+        <div class="pa-value">${goal}</div>
+      </div>
+      <div class="pa-section">
+        <div class="pa-label">Step 2 — Identify a Potential Mentor</div>
+        <div class="pa-value">${mentor}</div>
+      </div>
+      <div class="pa-section">
+        <div class="pa-label">Step 3 — Do Your Homework</div>
+        <div class="pa-value">${research}</div>
+      </div>
+      <div class="pa-section">
+        <div class="pa-label">Step 4 — Prepare for the Meeting</div>
+        <div class="pa-value">${meeting}</div>
+      </div>
+      <div class="pa-section">
+        <div class="pa-label">Step 5 — Act on Their Advice</div>
+        <div class="pa-value">${followup}</div>
+      </div>
+      <div class="pa-footer">Submitted via Top Hat</div>`;
+  } else {
+    const why    = document.getElementById('apWhy').value.trim();
+    const goal   = document.getElementById('apGoal').value.trim();
+    const when   = document.getElementById('apWhen').value.trim();
+    const success= document.getElementById('apSuccess').value.trim();
+    const svSection = apMode === 'skill-variety'
+      ? `<div class="pa-section">
+           <div class="pa-label">Study Techniques</div>
+           <div class="pa-value inline-items">${[...svSelected].map(id => {
+               const t = SV_TECHNIQUES.find(t => t.id === id);
+               return `<span>${t.icon} ${t.label}</span>`;
+             }).join(' &nbsp;·&nbsp; ')}</div>
+         </div>` : '';
+
+    document.getElementById('printArea').innerHTML = `
+      <div class="pa-header">
+        <h1>Action Plan: ${curTechnique.name} — ${curStrategy.label}</h1>
+        <div class="pa-sub">Improving College Through I/O Psychology &nbsp;|&nbsp; ${today}</div>
+      </div>
+      <div class="pa-section">
+        <div class="pa-label">Group Members</div>
+        <div class="pa-value inline-items">${names.map(n => `<span>${n}</span>`).join(' &nbsp;·&nbsp; ')}</div>
+      </div>
+      <hr class="pa-divider">
+      <div class="pa-section">
+        <div class="pa-label">Topic · Technique · Strategy</div>
+        <div class="pa-value">${topic.label} → ${curTechnique.name} → ${curStrategy.label}</div>
+      </div>
+      ${svSection}
+      <div class="pa-section">
+        <div class="pa-label">Why We Chose This Strategy</div>
+        <div class="pa-value">${why}</div>
+      </div>
+      <div class="pa-section">
+        <div class="pa-label">Our Goal for Next Semester</div>
+        <div class="pa-value">${goal}</div>
+      </div>
+      <div class="pa-section">
+        <div class="pa-label">When &amp; How Often</div>
+        <div class="pa-value">${when}</div>
+      </div>
+      <div class="pa-section">
+        <div class="pa-label">How We'll Know It's Working</div>
+        <div class="pa-value">${success}</div>
+      </div>
+      <div class="pa-footer">Submitted via Top Hat</div>`;
+  }
+
+  window.print();
+}
+</script>
+</body>
+</html>

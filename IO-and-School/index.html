@@ -1,0 +1,1046 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Improving College Through I/O Psychology</title>
+<style>
+  :root{
+    --ink:#111827; --mut:#6B7280; --line:#E5E7EB; --bg:#F7F7FB; --card:#fff;
+    --accent:#4F46E5; --accent-light:#EEF2FF; --accent-dark:#3730A3;
+    --radius:14px;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;padding:0}
+  body{
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    background:var(--bg); color:var(--ink); line-height:1.5;
+    padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+  }
+  .wrap{max-width:560px;margin:0 auto;padding:1rem 1rem 3rem}
+  .screen{display:none;animation:fade .22s ease}
+  .screen.active{display:block}
+  @keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+
+  h1{font-size:1.45rem;line-height:1.25;margin:0 0 .4rem}
+  h2{font-size:1.2rem;line-height:1.3;margin:0 0 .5rem}
+  p{margin:0 0 .8rem}
+  .lede{color:var(--mut);font-size:.95rem;margin-bottom:1.4rem}
+  .tiny{font-size:.78rem;color:var(--mut)}
+  .eyebrow{font-size:.7rem;font-weight:700;letter-spacing:.09em;text-transform:uppercase;color:var(--accent);margin-bottom:.5rem}
+
+  .card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:1.1rem}
+
+  .btn{
+    display:inline-flex;align-items:center;justify-content:center;gap:.4rem;
+    font:inherit;font-weight:600;font-size:1rem;
+    border:none;border-radius:11px;padding:.85rem 1.3rem;cursor:pointer;
+    background:var(--accent);color:#fff;transition:filter .15s,transform .05s;
+  }
+  .btn:active{transform:scale(.985)}
+  .btn:disabled{opacity:.4;cursor:default}
+  .btn.ghost{background:transparent;color:var(--mut);border:1px solid var(--line);font-weight:500}
+  .btn.block{display:flex;width:100%}
+  .btn.lg{font-size:1.05rem;padding:1rem 1.3rem}
+  .btn-row{display:flex;gap:.6rem;align-items:center;margin-top:1.1rem}
+  .btn-row .spacer{flex:1}
+  .linkbtn{background:none;border:none;font:inherit;color:var(--mut);text-decoration:underline;
+    cursor:pointer;padding:.5rem 0;font-size:.85rem}
+
+  /* ---------- progress ---------- */
+  .pips{display:flex;gap:4px;margin-bottom:1.3rem}
+  .pip{flex:1;height:4px;border-radius:2px;background:var(--line)}
+  .pip.on{background:var(--accent)}
+
+  /* ---------- quiz ---------- */
+  .qnum{font-size:.72rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--mut);margin-bottom:.45rem}
+  .qtext{font-size:1.22rem;font-weight:600;line-height:1.35;margin-bottom:1.2rem}
+  .opt{
+    display:block;width:100%;text-align:left;font:inherit;font-size:1rem;
+    background:var(--card);border:1.5px solid var(--line);border-radius:12px;
+    padding:.85rem 1rem;margin-bottom:.55rem;cursor:pointer;transition:all .12s;
+  }
+  .opt:active{transform:scale(.99)}
+  .opt.sel{border-color:var(--accent);background:var(--accent-light);font-weight:600}
+
+  /* ---------- results bars ---------- */
+  .bar-row{margin-bottom:1rem}
+  .bar-head{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:.3rem}
+  .bar-name{font-weight:600;font-size:.95rem}
+  .bar-score{font-size:.78rem;color:var(--mut);font-variant-numeric:tabular-nums}
+  .bar-track{height:12px;background:#ECECF2;border-radius:6px;overflow:hidden}
+  .bar-fill{height:100%;width:0;border-radius:6px;transition:width .9s cubic-bezier(.2,.8,.25,1)}
+  .bar-row.low .bar-name::after{content:" ← your weakest";font-weight:600;font-size:.76rem;color:var(--mut)}
+
+  .verdict{border-left:4px solid var(--accent);background:var(--accent-light);
+    border-radius:0 10px 10px 0;padding:.9rem 1rem;margin:1.2rem 0}
+  .verdict .pname{font-weight:700;font-size:1.05rem;margin-bottom:.15rem}
+  .verdict .pline{font-size:.93rem;color:#374151}
+  .callout{background:#FFF7ED;border:1px solid #FDBA74;border-radius:10px;
+    padding:.7rem .9rem;font-size:.88rem;margin-bottom:1rem}
+
+  /* ---------- splash ---------- */
+  .splash{
+    min-height:88vh;display:flex;flex-direction:column;justify-content:center;align-items:center;
+    text-align:center;border-radius:18px;padding:2rem 1.2rem;color:#fff;
+  }
+  .splash .sp-pre{font-size:.8rem;font-weight:700;letter-spacing:.12em;text-transform:uppercase;opacity:.85;margin-bottom:.8rem}
+  .splash .sp-icon{font-size:3.6rem;line-height:1;margin-bottom:.6rem}
+  .splash .sp-word{font-size:3rem;font-weight:800;letter-spacing:-.02em;line-height:.95;margin-bottom:.9rem}
+  .splash .sp-sub{font-size:1.05rem;opacity:.95;max-width:20rem;margin-bottom:2rem}
+  .splash .btn{background:#fff;color:var(--accent-dark)}
+  .splash .linkbtn{color:rgba(255,255,255,.8)}
+  @media(min-width:480px){ .splash .sp-word{font-size:3.6rem} }
+
+  /* ---------- gate ---------- */
+  .gate{text-align:center;padding:2.2rem 1.1rem}
+  .gate .g-icon{font-size:2.6rem;margin-bottom:.7rem}
+  .gate h2{font-size:1.3rem}
+  .gate .g-wait{display:inline-block;background:#FEF3C7;color:#92400E;font-weight:700;
+    font-size:.82rem;letter-spacing:.03em;padding:.45rem .85rem;border-radius:99px;margin:1rem 0 1.4rem}
+  .keyin{
+    width:100%;font:inherit;font-size:1.4rem;font-weight:700;text-align:center;letter-spacing:.22em;
+    text-transform:uppercase;padding:.8rem;border:2px solid var(--line);border-radius:12px;background:#fff;
+  }
+  .keyin:focus{outline:none;border-color:var(--accent)}
+  .keyerr{color:#B91C1C;font-size:.85rem;font-weight:600;margin-top:.6rem;min-height:1.2em}
+
+  /* ---------- discussion ---------- */
+  .disc-card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:1.3rem 1.2rem}
+  .disc-q{font-size:1.3rem;font-weight:700;line-height:1.32;margin-bottom:.9rem}
+  .disc-note{background:#F3F4F6;border-radius:10px;padding:.75rem .9rem;font-size:.88rem;color:#4B5563}
+  .hintbox{margin-top:1rem}
+  .hint-reveal{display:flex;gap:.5rem;flex-wrap:wrap;margin-top:.7rem}
+  .hint-chip{background:var(--accent-light);color:var(--accent-dark);border:1px solid #C7D2FE;
+    border-radius:99px;padding:.4rem .9rem;font-size:.88rem;font-weight:600}
+
+  /* ---------- bracket ---------- */
+  .vs-wrap{display:flex;flex-direction:column;gap:.6rem;align-items:stretch}
+  .vs-card{
+    background:var(--card);border:2px solid var(--line);border-radius:14px;padding:1.05rem;
+    cursor:pointer;text-align:left;font:inherit;transition:all .12s;
+  }
+  .vs-card:active{transform:scale(.99)}
+  .vs-card .t-icon{font-size:1.6rem;display:block;margin-bottom:.35rem}
+  .vs-card .t-label{display:block;font-weight:700;font-size:1.05rem;margin-bottom:.2rem}
+  .vs-card .t-line{display:block;font-size:.9rem;color:var(--mut);line-height:1.4}
+  .vs-mid{text-align:center;font-weight:800;color:var(--mut);font-size:.8rem;letter-spacing:.14em}
+  .mcount{text-align:center;font-size:.78rem;font-weight:700;letter-spacing:.08em;
+    text-transform:uppercase;color:var(--mut);margin-bottom:.2rem}
+  .mdots{display:flex;gap:5px;justify-content:center;margin-bottom:1.1rem}
+  .mdot{width:7px;height:7px;border-radius:50%;background:var(--line)}
+  .mdot.on{background:var(--accent)}
+
+  /* ---------- winner ---------- */
+  .readaloud{background:#111827;color:#fff;border-radius:12px 12px 0 0;padding:.75rem 1rem;
+    font-size:.82rem;font-weight:700;letter-spacing:.02em}
+  .winbody{background:var(--card);border:1px solid var(--line);border-top:none;
+    border-radius:0 0 12px 12px;padding:1.2rem}
+  .win-icon{font-size:2.4rem;margin-bottom:.3rem}
+  .win-label{font-size:1.35rem;font-weight:800;margin-bottom:.9rem;line-height:1.25}
+  .win-principle{font-size:1.02rem;line-height:1.55;margin-bottom:1.1rem}
+  .win-q{background:var(--accent-light);border-radius:10px;padding:1rem;
+    font-size:1.08rem;font-weight:600;line-height:1.45;color:var(--accent-dark)}
+
+  /* ---------- plan form ---------- */
+  label.fl{display:block;font-weight:600;font-size:.95rem;margin-bottom:.4rem}
+  input[type=text],textarea{
+    width:100%;font:inherit;font-size:1rem;padding:.7rem .8rem;
+    border:1.5px solid var(--line);border-radius:10px;background:#fff;color:var(--ink);
+  }
+  input[type=text]:focus,textarea:focus{outline:none;border-color:var(--accent)}
+  textarea{min-height:110px;resize:vertical;line-height:1.5}
+  .fhint{font-size:.8rem;color:var(--mut);margin-top:.35rem}
+  .fgrp{margin-bottom:1rem}
+  .err{color:#B91C1C;font-size:.85rem;font-weight:600;margin-top:.4rem;display:none}
+  .err.on{display:block}
+  .ctx{background:var(--accent-light);border-radius:10px;padding:.7rem .9rem;
+    font-size:.87rem;color:var(--accent-dark);margin-bottom:1rem}
+
+  /* ---------- summary ---------- */
+  .sum-head{background:var(--accent);color:#fff;border-radius:12px 12px 0 0;padding:1.2rem}
+  .sum-head h2{margin:0;color:#fff}
+  .sum-head .sh-sub{font-size:.85rem;opacity:.9;margin-top:.2rem}
+  .sum-body{background:var(--card);border:1px solid var(--line);border-top:none;border-radius:0 0 12px 12px;padding:1.1rem}
+  .sum-sec{padding:.8rem 0;border-bottom:1px solid var(--line)}
+  .sum-sec:last-child{border-bottom:none}
+  .sum-lab{font-size:.68rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--mut);margin-bottom:.25rem}
+  .sum-val{font-size:.97rem;line-height:1.55;white-space:pre-wrap}
+
+  /* ---------- print ---------- */
+  #printArea{display:none}
+  @media print{
+    @page{margin:.6in}
+    *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+    body>*:not(#printArea){display:none !important}
+    #printArea{display:block;font-size:11pt;color:#000}
+    #printArea h1{font-size:15pt;margin:0 0 .15rem}
+    #printArea .pa-sub{font-size:9.5pt;color:#555;margin-bottom:.1rem}
+    #printArea .pa-head{border-bottom:2.5px solid #312E81;padding-bottom:.5rem;margin-bottom:1rem}
+    #printArea .pa-sec{margin-bottom:.85rem;page-break-inside:avoid}
+    #printArea .pa-lab{font-size:8pt;font-weight:bold;letter-spacing:.06em;text-transform:uppercase;color:#4B5563;margin-bottom:.12rem}
+    #printArea .pa-val{font-size:11pt;line-height:1.45;white-space:pre-wrap}
+    #printArea .pa-foot{margin-top:1.6rem;font-size:8.5pt;color:#9CA3AF;border-top:1px solid #ddd;padding-top:.4rem}
+  }
+</style>
+</head>
+<body>
+
+<div class="wrap">
+
+  <!-- ============ WELCOME ============ -->
+  <section class="screen active" id="s-welcome">
+    <div style="height:8vh"></div>
+    <div class="eyebrow">PSY 170 · Industrial/Organizational Psychology</div>
+    <h1>Where is college not working for you?</h1>
+    <p class="lede">Twelve quick questions about how your semester has actually gone. No right answers, nothing is saved or sent anywhere.</p>
+    <button class="btn lg block" onclick="startQuiz()">Start</button>
+    <p class="tiny" style="margin-top:1rem;text-align:center">Takes about two minutes.</p>
+  </section>
+
+  <!-- ============ QUIZ ============ -->
+  <section class="screen" id="s-quiz">
+    <div class="pips" id="quizPips"></div>
+    <div class="qnum" id="qNum"></div>
+    <div class="qtext" id="qText"></div>
+    <div id="qOpts"></div>
+    <div class="btn-row"><button class="linkbtn" id="qBack" onclick="quizBack()">← Back</button></div>
+  </section>
+
+  <!-- ============ PREDICT ============ -->
+  <section class="screen" id="s-predict">
+    <div style="height:5vh"></div>
+    <div class="eyebrow">Before you see the result</div>
+    <h1>Which one do you think is your weakest?</h1>
+    <p class="lede">Go with your gut. You will find out in a second whether your answers agree.</p>
+    <div id="predictOpts"></div>
+  </section>
+
+  <!-- ============ RESULTS ============ -->
+  <section class="screen" id="s-results">
+    <div class="eyebrow">Your results</div>
+    <h1 style="margin-bottom:1.2rem">Here's how your semester scored</h1>
+    <div id="resultBars"></div>
+    <div id="predictVerdict"></div>
+    <div class="verdict" id="profileBox">
+      <div class="pname" id="pName"></div>
+      <div class="pline" id="pLine"></div>
+    </div>
+    <div id="tieBox"></div>
+    <button class="btn lg block" id="toSplashBtn" onclick="goSplash()">Continue</button>
+  </section>
+
+  <!-- ============ SPLASH ============ -->
+  <section class="screen" id="s-splash">
+    <div class="splash" id="splashBox">
+      <div class="sp-pre">Your weakest area</div>
+      <div class="sp-icon" id="spIcon"></div>
+      <div class="sp-word" id="spWord"></div>
+      <div class="sp-sub" id="spSub"></div>
+      <button class="btn lg" onclick="gate(1)">I've found my group</button>
+      <button class="linkbtn" onclick="switchDomain()">Can't find anyone with this result?</button>
+    </div>
+  </section>
+
+  <!-- ============ GATES ============ -->
+  <section class="screen" id="s-gate">
+    <div class="card gate">
+      <div class="g-icon" id="gateIcon"></div>
+      <h2 id="gateTitle"></h2>
+      <p class="lede" id="gateBody" style="margin-bottom:0"></p>
+      <div class="g-wait">⏸ Wait for your professor</div>
+      <input class="keyin" id="gateInput" type="text" inputmode="text"
+             autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="· · · ·">
+      <div class="keyerr" id="gateErr"></div>
+      <button class="btn block" style="margin-top:.4rem" onclick="tryKey()">Unlock</button>
+    </div>
+  </section>
+
+  <!-- ============ DISCUSSION ============ -->
+  <section class="screen" id="s-disc">
+    <div class="mcount" id="discCount"></div>
+    <div class="mdots" id="discDots"></div>
+    <div class="disc-card">
+      <div class="disc-q" id="discQ"></div>
+      <div class="disc-note">Give everyone a turn to answer, then discuss it as a group. Move on when you're ready.</div>
+      <div class="hintbox" id="discHints"></div>
+    </div>
+    <div class="btn-row">
+      <button class="linkbtn" id="discBack" onclick="discBack()">← Back</button>
+      <div class="spacer"></div>
+      <button class="btn" id="discNext" onclick="discNext()">Next question →</button>
+    </div>
+  </section>
+
+  <!-- ============ BRACKET ============ -->
+  <section class="screen" id="s-bracket">
+    <div class="mcount" id="brCount"></div>
+    <div class="mdots" id="brDots"></div>
+    <p class="tiny" style="text-align:center;margin:-.4rem 0 1rem">Tap the one your group would rather commit to.</p>
+    <div class="vs-wrap">
+      <button class="vs-card" id="vsA" onclick="pick(0)"></button>
+      <div class="vs-mid">VS</div>
+      <button class="vs-card" id="vsB" onclick="pick(1)"></button>
+    </div>
+    <div class="btn-row"><button class="linkbtn" id="brBack" onclick="brBack()">← Redo last matchup</button></div>
+  </section>
+
+  <!-- ============ WINNER ============ -->
+  <section class="screen" id="s-winner">
+    <div class="eyebrow">Your group's strategy</div>
+    <div class="readaloud">📣 Whoever is holding the phone, read this out loud to your group.</div>
+    <div class="winbody">
+      <div class="win-icon" id="winIcon"></div>
+      <div class="win-label" id="winLabel"></div>
+      <div class="win-principle" id="winPrinciple"></div>
+      <div class="win-q" id="winQ"></div>
+    </div>
+    <div class="btn-row">
+      <button class="linkbtn" onclick="redoBracket()">↺ Run the bracket again</button>
+      <div class="spacer"></div>
+      <button class="btn" onclick="gate(3)">Done discussing →</button>
+    </div>
+  </section>
+
+  <!-- ============ PLAN ============ -->
+  <section class="screen" id="s-plan">
+    <div class="mcount" id="planCount"></div>
+    <div class="mdots" id="planDots"></div>
+    <div class="card">
+      <h2 id="planTitle"></h2>
+      <div class="ctx" id="planCtx"></div>
+      <div id="planFields"></div>
+      <div class="err" id="planErr"></div>
+      <div class="btn-row">
+        <button class="linkbtn" id="planBack" onclick="planBack()">← Back</button>
+        <div class="spacer"></div>
+        <button class="btn" id="planNext" onclick="planNext()">Next →</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ SUMMARY ============ -->
+  <section class="screen" id="s-summary">
+    <div class="eyebrow">Action plan</div>
+    <h1 style="margin-bottom:1rem">You're done. Save this as a PDF.</h1>
+    <div class="callout">
+      <strong>On an iPhone:</strong> tap Save as PDF below, then in the print preview pinch outward on the page thumbnail, tap the share icon, and choose Save to Files.<br>
+      <strong>On Android:</strong> tap Save as PDF, then choose "Save as PDF" as the destination.
+    </div>
+    <div class="sum-head">
+      <h2 id="sumTitle"></h2>
+      <div class="sh-sub" id="sumSub"></div>
+    </div>
+    <div class="sum-body" id="sumBody"></div>
+    <button class="btn lg block" style="margin-top:1.1rem" onclick="doPrint()">⬇ Save as PDF</button>
+    <button class="btn ghost block" style="margin-top:.6rem" onclick="backToPlan()">← Edit the plan</button>
+    <button class="linkbtn" style="display:block;margin:1.2rem auto 0" onclick="restart()">Start over from the beginning</button>
+  </section>
+
+</div>
+
+<div id="printArea"></div>
+
+<script>
+/* ============================================================
+   IMPROVING COLLEGE THROUGH I/O PSYCHOLOGY
+   PSY 170 · in-class group activity
+
+   INSTRUCTOR KEYWORDS (see the instructor guide .docx):
+     Gate 1 - start the discussion questions : HALO
+     Gate 2 - start the strategy draft       : NORM
+     Gate 3 - start the action plan          : CRAFT
+
+   Keywords are stored below as hashes so a student reading the
+   page source cannot skip ahead. To change one, open this page in
+   a browser, open the JS console, run  hk('yourword')  and paste
+   the number into KEYS.
+   ============================================================ */
+
+const KEYS = { 1:2090320361, 2:2090551425, 3:255764341 };
+
+function hk(s){
+  let h=5381; s=String(s).toLowerCase().replace(/[^a-z0-9]/g,'');
+  for(let i=0;i<s.length;i++) h=((h<<5)+h+s.charCodeAt(i))>>>0;
+  return h;
+}
+
+/* ============================================================
+   DIAGNOSTIC - 12 items, 4 per domain, scored 0-3
+   ============================================================ */
+const ITEMS = [
+  { d:'course', q:'The last time a lecture felt pointless, you…', a:[
+    'Tuned out', 'Took notes anyway', 'Tried to work out why it mattered',
+    'Looked up how it is actually used in a job' ]},
+  { d:'faculty', q:'Office hours this semester:', a:[
+    'Have not gone', 'Went once', 'Go now and then',
+    'Go, and ask about more than the assignment' ]},
+  { d:'peer', q:'Your study group this semester:', a:[
+    'You do not have one', 'Exists, but mostly socializes',
+    'Meets and gets work done', 'Meets, works, and quizzes each other' ]},
+
+  { d:'course', q:'When you study, you mostly…', a:[
+    'Reread notes and slides', 'Highlight and summarize', 'Quiz yourself',
+    'Explain it out loud or build something with it' ]},
+  { d:'faculty', q:'Professors who would recognize your name:', a:[
+    'Zero', 'One', 'Two', 'Three or more' ]},
+  { d:'peer', q:'The last time you explained course material out loud to another student:', a:[
+    'Not this semester', 'Once or twice', 'A few times', 'Most weeks' ]},
+
+  { d:'course', q:'You could name one specific way your hardest course connects to the job you want:', a:[
+    'No idea', 'Vaguely', 'Yes, one specific way',
+    'Yes, and you have said it out loud to someone' ]},
+  { d:'faculty', q:'When you are lost in a course, you…', a:[
+    'Figure it out alone', 'Ask a classmate', 'Email the professor',
+    'Go talk to them in person' ]},
+  { d:'peer', q:'Someone has given you specific feedback on your work, not just a grade:', a:[
+    'No', 'Once', 'A few times', 'Regularly' ]},
+
+  { d:'course', q:'Your study routine this semester is…', a:[
+    'Whatever you can fit in', 'The same thing every time',
+    'A bit different depending on the course',
+    'Chosen on purpose to match the material' ]},
+  { d:'faculty', q:'You have asked someone further along than you for advice about your major or career:', a:[
+    'No', 'Thought about it', 'Once', 'It is a regular thing' ]},
+  { d:'peer', q:'In group projects you usually…', a:[
+    'Do your part alone and hand it in', 'Do more than your share to avoid problems',
+    'Check in with the others along the way',
+    'Help the group set expectations up front' ]},
+];
+
+/* ============================================================
+   DOMAINS - profile, discussion framing, hints, 6 tactics each
+   ============================================================ */
+const DOMAINS = {
+
+  course: {
+    name:'Course Content', word:'COURSE CONTENT', icon:'📚',
+    color:'#4F46E5', dark:'#3730A3', light:'#EEF2FF',
+    grad:'linear-gradient(150deg,#312E81,#4F46E5)',
+    profile:'The Checklist Student',
+    profileLine:'You are getting the work done. The work is not doing much for you.',
+    struggle:'making course material feel relevant and worth the effort',
+    findSub:'Find 1 to 3 other people whose screen also says COURSE CONTENT.',
+    hints:['Job Characteristics Model','Task significance'],
+    tactics:[
+      { icon:'🎯', label:'Connect it to your goals',
+        line:'Before each class, name how the topic connects to the job you want.',
+        principle:'You learn material faster when it points at something you actually want. Relevance is not a property of the topic, it is something you assign to it.',
+        q:'Pick the course each of you cares least about. What is one thing in it that someone doing your dream job would need to know?',
+        planLabel:'Which course will you do this in, and what will you write down before each class?',
+        planPh:'e.g. Before every Research Methods lecture we each write one line in the margin: "an HR analyst would use this to…" We compare them at the end of the week.',
+        whenPh:'e.g. Every Tuesday and Thursday, in the two minutes before class starts.',
+        successPh:'e.g. By midterms we can each say out loud, without notes, why three topics in the course matter for the job we want.' },
+
+      { icon:'🧩', label:'Make it your own example',
+        line:'Replace the textbook example with one from your own life.',
+        principle:'Self-generated examples are recalled far better than ones you were handed, because you had to understand the concept to build one.',
+        q:'Take one concept from this week. Each person invents an example from their own life, out loud, right now.',
+        planLabel:'How will your group swap personal examples, and how often?',
+        planPh:'e.g. Every Sunday each of us posts one concept from the week plus a personal example in our group chat. Anyone can say "I do not get it" and the writer has to try again.',
+        whenPh:'e.g. Sunday nights, one concept each, every week of the semester.',
+        successPh:'e.g. On the exam we can each point to at least two questions we answered using our own example instead of the textbook one.' },
+
+      { icon:'🗣️', label:'Teach it out loud',
+        line:'Explain a concept to someone without looking at your notes.',
+        principle:'Explaining forces you to find the gaps you did not know you had. Recognition feels like knowing; retrieval is knowing.',
+        q:'What is a topic each of you thinks you already understand? Try explaining it in 30 seconds and see what falls apart.',
+        planLabel:'Who explains what to whom, and when?',
+        planPh:'e.g. Every Friday we meet for 20 minutes. Each person gets 5 minutes to explain one topic with their notes closed. The rest of us interrupt whenever something is unclear.',
+        whenPh:'e.g. Fridays, 3pm, 20 minutes, starting the second week of the semester.',
+        successPh:'e.g. We can each get through a full 5 minutes without stopping, and we are catching fewer gaps each week.' },
+
+      { icon:'🔀', label:'Change how you study, not how long',
+        line:'Rotate methods (map it, quiz it, rewrite it, draw it) instead of rereading.',
+        principle:'Skill variety is one of the strongest predictors of engagement at work, and the same holds for studying. Rereading feels productive and mostly is not.',
+        q:'What is everyone’s default study method? What is one none of you has ever tried?',
+        planLabel:'Which methods will you rotate through, and in what order?',
+        planPh:'e.g. Session 1 concept map, session 2 self-quiz, session 3 rewrite from memory, session 4 practice questions. We never do the same method twice in a row.',
+        whenPh:'e.g. Three sessions a week, 45 minutes each, rotating the method every session.',
+        successPh:'e.g. Nobody rereads slides as their main method anymore, and we can tell which method works best for which course.' },
+
+      { icon:'🌍', label:'Find who it matters to',
+        line:'Identify the real people affected by the problems your course is about.',
+        principle:'Task significance, knowing your work affects someone, raises effort more reliably than a reward does.',
+        q:'Who is actually harmed if people in your field get this wrong?',
+        planLabel:'What will your group do to keep the real-world stakes in front of you?',
+        planPh:'e.g. For each unit we find one news story or case where this went wrong for real people, and we open our study session by reading it out loud.',
+        whenPh:'e.g. At the start of every study session, one person brings the story. We rotate who.',
+        successPh:'e.g. We can each name a real person or group affected by every major topic in the course.' },
+
+      { icon:'🪜', label:'Stack small wins first',
+        line:'Start with the part you can already do, then move to the hard part.',
+        principle:'Mastery experiences are the strongest source of self-efficacy. Confidence follows evidence, not pep talks.',
+        q:'What is the assignment each of you is avoiding? What is the smallest piece you could actually finish tonight?',
+        planLabel:'How will your group break work down, and how will you report the wins?',
+        planPh:'e.g. Before any big assignment we each split it into five pieces and name the easiest one. We text the group when a piece is done, even a small one.',
+        whenPh:'e.g. Every time an assignment over two pages is announced, within 24 hours.',
+        successPh:'e.g. Nobody in the group starts an assignment the night before, and we each finish at least one piece in the first week it is assigned.' },
+    ]
+  },
+
+  faculty: {
+    name:'Faculty Support', word:'FACULTY SUPPORT', icon:'🎓',
+    color:'#059669', dark:'#065F46', light:'#ECFDF5',
+    grad:'linear-gradient(150deg,#064E3B,#059669)',
+    profile:'The Stranger',
+    profileLine:'You are sitting in rooms with experts and you have not used one yet.',
+    struggle:'building relationships with faculty',
+    findSub:'Find 1 to 3 other people whose screen also says FACULTY SUPPORT.',
+    hints:['Mentoring functions','Social capital'],
+    tactics:[
+      { icon:'🙋', label:'Ask one question after class',
+        line:'Stay 60 seconds after one class a week and ask something.',
+        principle:'Repeated low-stakes contact builds familiarity faster than any single impressive conversation. Being a known face costs almost nothing.',
+        q:'Which professor would you most want to know your name, and what would you ask them on Monday?',
+        planLabel:'Which class will each of you stay after, and what is your first question?',
+        planPh:'e.g. Maria stays after Stats on Mondays, Dev stays after I/O on Wednesdays. First questions: "Why did you pick this example?" and "What do you use this for in your own research?"',
+        whenPh:'e.g. Once a week, every week, starting the first week of next semester.',
+        successPh:'e.g. By midterms, every one of us has a professor who greets us by name.' },
+
+      { icon:'🚪', label:'Go to office hours with a real question',
+        line:'Not "what is on the exam." Bring something you actually got stuck on.',
+        principle:'Mentoring works through two channels, career help and personal support, and both start with being a known face rather than an impressive one.',
+        q:'What is a question in one of your courses you have genuinely been stuck on? Say it out loud. That is your office hours question.',
+        planLabel:'Who is going to whose office hours, and what are you bringing?',
+        planPh:'e.g. Each of us picks one course and goes to office hours in the first three weeks, bringing one thing from the reading we could not follow. We report back to the group after.',
+        whenPh:'e.g. Each of us goes at least twice next semester, once before week 4 and once before the midterm.',
+        successPh:'e.g. All of us have been at least twice, and at least one of us has gone back without needing a reason.' },
+
+      { icon:'🔬', label:'Ask about their research',
+        line:'Email one professor two sentences about a paper of theirs.',
+        principle:'Faculty talk about their research because almost nobody asks. Specific interest is the cheapest way to become memorable.',
+        q:'Does anyone actually know what their professors study? How would you find out in five minutes?',
+        planLabel:'Which professor will each of you look up, and what will the email say?',
+        planPh:'e.g. We each find one paper by a professor we have, read the abstract, and send two sentences: what we found interesting and one question. We draft them together so nobody chickens out.',
+        whenPh:'e.g. One email each in the first two weeks of next semester, drafted together in one sitting.',
+        successPh:'e.g. Every one of us sent the email, and at least half got a reply that led to a conversation.' },
+
+      { icon:'📝', label:'Get feedback before you submit',
+        line:'Bring a draft to a professor or TA a week early.',
+        principle:'Feedback is the most underused free resource in college. The students who ask for it early are not the ones who need it most.',
+        q:'What is the next thing each of you has due? Who could look at it before it gets graded?',
+        planLabel:'Which assignments will you take in early, and to whom?',
+        planPh:'e.g. For every paper over three pages we finish a rough draft one week early and take it to the TA. We hold each other to the early deadline in the group chat.',
+        whenPh:'e.g. One week before every major assignment deadline next semester.',
+        successPh:'e.g. Every major paper got looked at by someone before it was submitted, and our grades on drafts-reviewed work are higher than on the ones we rushed.' },
+
+      { icon:'🧭', label:'Find someone one year ahead',
+        line:'A senior or grad student in your major who has already done what you are doing.',
+        principle:'Social capital comes mostly from weak ties, people slightly outside your circle. The most useful person is often one year ahead, not twenty.',
+        q:'Who do you know who is one step further along than you? What would you ask them?',
+        planLabel:'Who will each of you approach, and how will you find them?',
+        planPh:'e.g. We each identify one senior in our major through a club, a lab, or by asking a professor, and ask them to get coffee. We share what we learn with the group.',
+        whenPh:'e.g. One conversation each within the first month of next semester.',
+        successPh:'e.g. Each of us has one person further along we could text with a question and get an answer.' },
+
+      { icon:'📅', label:'Show up where they are',
+        line:'Department talks, colloquia, and club events faculty actually attend.',
+        principle:'Networking is not performance, it is proximity plus repetition. Showing up twice beats one perfect introduction.',
+        q:'What is one event in your department this month? Who in this group would go with you?',
+        planLabel:'Which events will your group attend, and who is going together?',
+        planPh:'e.g. We check the Psychology department calendar at the start of each month and pick one talk to go to together. Going as a group means nobody backs out.',
+        whenPh:'e.g. One department event a month, picked on the first Monday of each month.',
+        successPh:'e.g. We went to at least three events, and faculty recognize us from being there.' },
+    ]
+  },
+
+  peer: {
+    name:'Peer Interaction', word:'PEER INTERACTION', icon:'🤝',
+    color:'#EA580C', dark:'#9A3412', light:'#FFF7ED',
+    grad:'linear-gradient(150deg,#7C2D12,#EA580C)',
+    profile:'The Lone Wolf',
+    profileLine:'You study in a room where nobody can tell you that you are wrong.',
+    struggle:'learning with and from other students',
+    findSub:'Find 1 to 3 other people whose screen also says PEER INTERACTION.',
+    hints:['Tuckman’s stages','Social loafing'],
+    tactics:[
+      { icon:'❓', label:'Quiz, do not review',
+        line:'Your group tests each other instead of rereading together.',
+        principle:'Retrieval practice beats review by a wide margin, and a group makes it almost effortless. Most study groups review anyway, because it is comfortable.',
+        q:'What would change about your next group meeting if nobody was allowed to open their notes?',
+        planLabel:'How will your group run a quiz session, and who writes the questions?',
+        planPh:'e.g. Each person brings five questions from their assigned section. Notes stay closed for the first 30 minutes. We only open them to settle an argument.',
+        whenPh:'e.g. Every Wednesday at 6pm for an hour, and twice in the week before each exam.',
+        successPh:'e.g. We can answer most of each other’s questions without notes, and the number we miss drops each week.' },
+
+      { icon:'📖', label:'Each person teaches one topic',
+        line:'Split the material so everyone is the group’s expert on one piece.',
+        principle:'You learn what you teach far more deeply than what you are taught, because teaching forces you to organize it.',
+        q:'Which topic would each of you least want to be responsible for? That is probably the one you would gain most from.',
+        planLabel:'How will you divide the material, and how will you rotate it?',
+        planPh:'e.g. At the start of each unit we split the chapters four ways and draw for them. Each person gets ten minutes to teach their part. We redraw every unit so nobody always gets the easy one.',
+        whenPh:'e.g. Once per unit, the weekend before the unit is covered in class.',
+        successPh:'e.g. Everyone has taught at least three times, and we each score best on the section we taught.' },
+
+      { icon:'🔁', label:'Swap drafts with one person',
+        line:'Trade work before deadlines and give each other three specific notes.',
+        principle:'Specific feedback changes work; general feedback like "looks good" changes nothing. Three focused questions beat a long rubric.',
+        q:'What are three questions you would want someone to answer about your writing every single time?',
+        planLabel:'Who swaps with whom, and what three questions will you always answer?',
+        planPh:'e.g. Maria and Dev swap, Sam and Alex swap. Every time we answer: Is the main point clear in the first paragraph? Is the evidence actually relevant? What is the weakest sentence?',
+        whenPh:'e.g. Three days before every paper is due, no exceptions.',
+        successPh:'e.g. We each made at least one real change per paper because of a partner’s note, not just fixed typos.' },
+
+      { icon:'📋', label:'Set the rules before the project',
+        line:'Spend ten minutes on expectations before any group work starts.',
+        principle:'Tuckman’s forming stage is short and most groups waste it. Ten minutes of expectations stops the storming stage from eating the project.',
+        q:'What has gone wrong in a group project you have been in? Which of those would a ten-minute conversation have prevented?',
+        planLabel:'What will your group agree on before any project starts?',
+        planPh:'e.g. In the first meeting we agree on: how fast people reply, what counts as done, who checks the rubric, and what happens if someone misses a deadline. We write it in the group chat so it is on record.',
+        whenPh:'e.g. In the first meeting of every group project, before any work is divided.',
+        successPh:'e.g. No project ends with someone doing the work at 2am, and we never have the "who was supposed to do that" conversation.' },
+
+      { icon:'⚠️', label:'Name the conflict early',
+        line:'Deal with the person who is not pulling weight in week two, not week ten.',
+        principle:'Social loafing grows when effort is invisible and nobody names it. Groups that address it early outperform groups that are polite about it.',
+        q:'What would you actually say to a teammate who has not done anything? Say it out loud right now and see how it sounds.',
+        planLabel:'What is your group’s process when someone is not contributing?',
+        planPh:'e.g. We make progress visible in a shared doc so it is obvious who has done what. If someone is behind two check-ins in a row, one person asks them directly and privately, not in the group chat.',
+        whenPh:'e.g. Check-ins every Monday, so nothing goes unnoticed for more than a week.',
+        successPh:'e.g. We had the hard conversation at least once and the project did not fall apart.' },
+
+      { icon:'🧑‍🤝‍🧑', label:'Explain it to someone outside the class',
+        line:'A roommate, a parent, anyone who does not know the material.',
+        principle:'If you cannot explain it to someone outside the course, you do not have it yet. Jargon hides gaps.',
+        q:'Who is the person in your life you would explain this to? What would they not understand?',
+        planLabel:'Who will each of you explain the material to, and how will you prove you did it?',
+        planPh:'e.g. Each of us picks one person outside the class. After each unit we explain one concept to them with no jargon, and report back to the group on which part they did not get.',
+        whenPh:'e.g. Once per unit, within three days of the unit being covered.',
+        successPh:'e.g. Our outside person can repeat the idea back in their own words, and we know exactly which concepts we could not explain plainly.' },
+    ]
+  },
+};
+
+/* Discussion questions - the same three for every domain */
+const DISC = [
+  { q: d => `For you personally, why is ${d.struggle} something you struggle with?`,
+    note:'Give everyone a turn. Be specific about what actually gets in the way, not what you think you should say.' },
+  { q: d => `What have you already tried to fix this? Did it work?`,
+    note:'Say what you actually tried, including the things that did not work, and what happened.' },
+  { q: d => `What is something from I/O Psychology this semester that could help here, and how would you really use it?`,
+    note:'Try it without the hints first. Push past the first answer anyone gives.' },
+];
+
+/* ============================================================
+   STATE  (sessionStorage only - cleared when the tab closes)
+   ============================================================ */
+const SKEY = 'psy170_io_school_v2';
+let S;
+
+function blank(){
+  return { ans:Array(ITEMS.length).fill(null), qi:0, predict:null,
+           dom:null, scores:null, disc:0, mi:0, wins:{}, champ:null,
+           pstep:1, plan:{names:['','','',''],what:'',when:'',first:'',succ:''},
+           gateN:null, done:{} };
+}
+function save(){ try{ sessionStorage.setItem(SKEY, JSON.stringify(S)); }catch(e){} }
+function load(){
+  try{ const r = sessionStorage.getItem(SKEY); if(r) return JSON.parse(r); }catch(e){}
+  return null;
+}
+S = load() || blank();
+
+const $  = id => document.getElementById(id);
+const esc = s => String(s==null?'':s).replace(/[&<>"']/g, c =>
+  ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+function show(id){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  $(id).classList.add('active');
+  window.scrollTo(0,0);
+}
+function dots(el,n,cur){
+  $(el).innerHTML = Array.from({length:n},(_,i)=>
+    `<span class="mdot${i<=cur?' on':''}"></span>`).join('');
+}
+function theme(key){
+  const d = DOMAINS[key]; if(!d) return;
+  const r = document.documentElement.style;
+  r.setProperty('--accent', d.color);
+  r.setProperty('--accent-dark', d.dark);
+  r.setProperty('--accent-light', d.light);
+}
+
+/* ============================================================
+   QUIZ
+   ============================================================ */
+function startQuiz(){ S.qi = 0; save(); show('s-quiz'); renderQuiz(); }
+
+function renderQuiz(){
+  const it = ITEMS[S.qi];
+  $('quizPips').innerHTML = ITEMS.map((_,i)=>
+    `<span class="pip${i<=S.qi?' on':''}"></span>`).join('');
+  $('qNum').textContent = `Question ${S.qi+1} of ${ITEMS.length}`;
+  $('qText').textContent = it.q;
+  $('qOpts').innerHTML = it.a.map((t,i)=>
+    `<button class="opt${S.ans[S.qi]===i?' sel':''}" onclick="answer(${i})">${esc(t)}</button>`
+  ).join('');
+  $('qBack').style.visibility = S.qi===0 ? 'hidden' : 'visible';
+}
+
+function answer(i){
+  S.ans[S.qi] = i; save();
+  document.querySelectorAll('#qOpts .opt').forEach((b,k)=>b.classList.toggle('sel',k===i));
+  setTimeout(()=>{
+    if(S.qi < ITEMS.length-1){ S.qi++; save(); renderQuiz(); }
+    else finishQuiz();
+  }, 170);
+}
+function quizBack(){ if(S.qi>0){ S.qi--; save(); renderQuiz(); } }
+
+function finishQuiz(){
+  const sc = {course:0, faculty:0, peer:0};
+  ITEMS.forEach((it,i)=>{ sc[it.d] += (S.ans[i] ?? 0); });
+  S.scores = sc; save();
+  renderPredict(); show('s-predict');
+}
+
+/* ============================================================
+   PREDICT  →  RESULTS
+   ============================================================ */
+function renderPredict(){
+  $('predictOpts').innerHTML = Object.keys(DOMAINS).map(k=>{
+    const d = DOMAINS[k];
+    return `<button class="opt" onclick="choosePredict('${k}')">
+              <span style="font-size:1.2rem;margin-right:.5rem">${d.icon}</span>${esc(d.name)}
+            </button>`;
+  }).join('');
+}
+function choosePredict(k){ S.predict = k; save(); showResults(); }
+
+function lowestDomains(){
+  const sc = S.scores;
+  const min = Math.min(...Object.values(sc));
+  return Object.keys(sc).filter(k=>sc[k]===min);
+}
+
+function showResults(){
+  const sc = S.scores, max = ITEMS.filter(i=>i.d==='course').length*3;
+  const low = lowestDomains();
+
+  $('resultBars').innerHTML = Object.keys(DOMAINS).map(k=>{
+    const d = DOMAINS[k], isLow = low.includes(k);
+    return `<div class="bar-row${isLow?' low':''}">
+      <div class="bar-head">
+        <span class="bar-name">${d.icon} ${esc(d.name)}</span>
+        <span class="bar-score">${sc[k]} / ${max}</span>
+      </div>
+      <div class="bar-track"><div class="bar-fill" data-pct="${Math.round(sc[k]/max*100)}"
+           style="background:${d.color}"></div></div>
+    </div>`;
+  }).join('');
+  requestAnimationFrame(()=>setTimeout(()=>{
+    document.querySelectorAll('#resultBars .bar-fill').forEach(f=>{
+      f.style.width = Math.max(3, +f.dataset.pct) + '%';
+    });
+  },90));
+
+  // did their guess match?
+  const hit = low.includes(S.predict);
+  $('predictVerdict').innerHTML = S.predict
+    ? `<div class="callout">${ hit
+        ? `You guessed <strong>${esc(DOMAINS[S.predict].name)}</strong>, and your answers agree.`
+        : `You guessed <strong>${esc(DOMAINS[S.predict].name)}</strong>. Your answers say <strong>${
+            low.map(k=>DOMAINS[k].name).join(' and ')}</strong>.` }</div>`
+    : '';
+
+  if(low.length === 1){
+    S.dom = low[0];
+    const d = DOMAINS[S.dom];
+    $('profileBox').style.display = '';
+    $('pName').textContent = d.profile;
+    $('pLine').textContent = d.profileLine;
+    $('tieBox').innerHTML = '';
+    $('toSplashBtn').disabled = false;
+    theme(S.dom);
+  } else {
+    S.dom = null;
+    $('profileBox').style.display = 'none';
+    $('toSplashBtn').disabled = true;
+    chooser(`You tied on ${low.length} areas. Pick the one you want to work on today.`, low);
+  }
+  save(); show('s-results');
+}
+
+function chooser(msg, keys){
+  $('tieBox').innerHTML = `<p style="font-weight:600;margin-bottom:.6rem">${esc(msg)}</p>` +
+    keys.map(k=>`<button class="opt" onclick="pickDomain('${k}')">
+        <span style="font-size:1.2rem;margin-right:.5rem">${DOMAINS[k].icon}</span>${esc(DOMAINS[k].name)}
+      </button>`).join('');
+}
+function pickDomain(k){
+  S.dom = k; save(); theme(k);
+  const d = DOMAINS[k];
+  $('profileBox').style.display = '';
+  $('pName').textContent = d.profile;
+  $('pLine').textContent = d.profileLine;
+  $('tieBox').innerHTML = `<p class="tiny">Working on <strong>${esc(d.name)}</strong>.
+     <button class="linkbtn" onclick="chooser('Pick a different area:',Object.keys(DOMAINS))">change</button></p>`;
+  $('toSplashBtn').disabled = false;
+  show('s-results');
+}
+
+/* ============================================================
+   SPLASH
+   ============================================================ */
+function goSplash(){
+  const d = DOMAINS[S.dom]; theme(S.dom);
+  $('splashBox').style.background = d.grad;
+  $('spIcon').textContent = d.icon;
+  $('spWord').textContent = d.word;
+  $('spSub').textContent = d.findSub;
+  save(); show('s-splash');
+}
+function switchDomain(){
+  chooser('No one else with your result? Join another group instead:', Object.keys(DOMAINS));
+  show('s-results');
+}
+
+/* ============================================================
+   KEYWORD GATES
+   ============================================================ */
+const GATES = {
+  1:{ icon:'💬', title:'Show the first discussion question',
+      body:'You and your group are about to work through three questions together. Hold here until your professor gives you the word.' },
+  2:{ icon:'📱', title:'Gather around one phone',
+      body:'Pick one person’s device and all look at it together. Your group is going to choose a strategy. Hold here until your professor gives you the word.' },
+  3:{ icon:'📄', title:'Build your action plan',
+      body:'Stay on the same phone. You will enter your names and write a concrete plan for next semester. Hold here until your professor gives you the word.' },
+};
+function gate(n){
+  S.gateN = n; save();
+  const g = GATES[n];
+  $('gateIcon').textContent = g.icon;
+  $('gateTitle').textContent = g.title;
+  $('gateBody').textContent = g.body;
+  $('gateInput').value = ''; $('gateErr').textContent = '';
+  show('s-gate');
+  setTimeout(()=>$('gateInput').focus(), 250);
+}
+function tryKey(){
+  const v = $('gateInput').value.trim();
+  if(!v){ $('gateErr').textContent = 'Enter the word your professor gave you.'; return; }
+  if(hk(v) !== KEYS[S.gateN]){
+    $('gateErr').textContent = 'That is not it. Check the spelling.';
+    $('gateInput').select(); return;
+  }
+  $('gateErr').textContent = '';
+  const n = S.gateN; S.done['g'+n] = true; save();
+  if(n===1){ S.disc = 0; save(); renderDisc(); show('s-disc'); }
+  if(n===2){ startBracket(); }
+  if(n===3){ S.pstep = 1; save(); renderPlan(); show('s-plan'); }
+}
+
+/* ============================================================
+   DISCUSSION
+   ============================================================ */
+function renderDisc(){
+  const d = DOMAINS[S.dom], item = DISC[S.disc];
+  $('discCount').textContent = `Discussion · question ${S.disc+1} of ${DISC.length}`;
+  dots('discDots', DISC.length, S.disc);
+  $('discQ').textContent = item.q(d);
+  $('discQ').nextElementSibling.textContent = item.note;
+  $('discBack').style.visibility = S.disc===0 ? 'hidden' : 'visible';
+  $('discNext').textContent = S.disc === DISC.length-1 ? 'We’re done →' : 'Next question →';
+
+  if(S.disc === DISC.length-1){
+    $('discHints').innerHTML =
+      `<button class="btn ghost block" onclick="revealHints()" id="hintBtn">Stuck? Tap for two hints</button>
+       <div id="hintOut"></div>`;
+  } else { $('discHints').innerHTML = ''; }
+}
+function revealHints(){
+  const d = DOMAINS[S.dom];
+  $('hintBtn').style.display = 'none';
+  $('hintOut').innerHTML = `<p class="tiny" style="margin:.8rem 0 0">Two things from class that apply here:</p>
+    <div class="hint-reveal">${d.hints.map(h=>`<span class="hint-chip">${esc(h)}</span>`).join('')}</div>`;
+}
+function discNext(){
+  if(S.disc < DISC.length-1){ S.disc++; save(); renderDisc(); window.scrollTo(0,0); }
+  else gate(2);
+}
+function discBack(){ if(S.disc>0){ S.disc--; save(); renderDisc(); window.scrollTo(0,0); } }
+
+/* ============================================================
+   BRACKET
+   1v2 · 3v4 · 5v6 · w1 v w2 · (that winner) v w3
+   ============================================================ */
+const MATCHES = [ ['t0','t1'], ['t2','t3'], ['t4','t5'], ['w0','w1'], ['w3','w2'] ];
+
+function sideOf(ref){
+  const T = DOMAINS[S.dom].tactics;
+  return ref[0]==='t' ? T[+ref.slice(1)] : S.wins[ref.slice(1)];
+}
+function startBracket(){ S.mi = 0; S.wins = {}; S.champ = null; save(); renderMatch(); show('s-bracket'); }
+
+function renderMatch(){
+  const m = MATCHES[S.mi], a = sideOf(m[0]), b = sideOf(m[1]);
+  const names = ['Round 1 · matchup 1','Round 1 · matchup 2','Round 1 · matchup 3',
+                 'Round 2 · semifinal','Final'];
+  $('brCount').textContent = `${names[S.mi]} · ${S.mi+1} of ${MATCHES.length}`;
+  dots('brDots', MATCHES.length, S.mi);
+  const card = t => `<span class="t-icon">${t.icon}</span>
+      <span class="t-label">${esc(t.label)}</span>
+      <span class="t-line">${esc(t.line)}</span>`;
+  $('vsA').innerHTML = card(a);
+  $('vsB').innerHTML = card(b);
+  $('brBack').style.visibility = S.mi===0 ? 'hidden' : 'visible';
+}
+function pick(side){
+  const m = MATCHES[S.mi];
+  S.wins[S.mi] = sideOf(m[side]);
+  if(S.mi < MATCHES.length-1){ S.mi++; save(); renderMatch(); window.scrollTo(0,0); }
+  else { S.champ = S.wins[S.mi]; save(); showWinner(); }
+}
+function brBack(){ if(S.mi>0){ S.mi--; delete S.wins[S.mi]; save(); renderMatch(); window.scrollTo(0,0); } }
+function redoBracket(){ startBracket(); }
+
+function showWinner(){
+  const t = S.champ;
+  $('winIcon').textContent = t.icon;
+  $('winLabel').textContent = t.label;
+  $('winPrinciple').textContent = t.principle;
+  $('winQ').textContent = t.q;
+  save(); show('s-winner');
+}
+
+/* ============================================================
+   ACTION PLAN
+   ============================================================ */
+const PLAN_STEPS = 5;
+
+function renderPlan(){
+  const t = S.champ, d = DOMAINS[S.dom], p = S.plan, n = S.pstep;
+  $('planCount').textContent = `Action plan · step ${n} of ${PLAN_STEPS}`;
+  dots('planDots', PLAN_STEPS, n-1);
+  $('planErr').classList.remove('on');
+  $('planCtx').innerHTML = `<strong>${esc(t.icon+' '+t.label)}</strong> · ${esc(d.name)}`;
+  $('planBack').style.visibility = n===1 ? 'hidden' : 'visible';
+  $('planNext').textContent = n===PLAN_STEPS ? 'See your plan →' : 'Next →';
+
+  let h = '';
+  if(n===1){
+    $('planTitle').textContent = 'Who is in your group?';
+    h = p.names.map((v,i)=>`<div class="fgrp">
+          <label class="fl">Member ${i+1}${i===0?' (required)':''}</label>
+          <input type="text" id="nm${i}" value="${esc(v)}" placeholder="Full name"></div>`).join('')
+      + `<p class="fhint">Everyone in the group should be listed. Only one person submits this PDF.</p>`;
+  }
+  if(n===2){
+    $('planTitle').textContent = t.planLabel;
+    h = `<div class="fgrp"><textarea id="pf" placeholder="${esc(t.planPh)}">${esc(p.what)}</textarea>
+         <div class="fhint">Write what your group will actually do, in enough detail that someone else could follow it.</div></div>`;
+  }
+  if(n===3){
+    $('planTitle').textContent = 'When will you do it, and how often?';
+    h = `<div class="fgrp"><textarea id="pf" placeholder="${esc(t.whenPh)}">${esc(p.when)}</textarea>
+         <div class="fhint">Name a day and a time. A plan that says "sometimes" does not happen.</div></div>`;
+  }
+  if(n===4){
+    $('planTitle').textContent = 'What is the very first step, and who is responsible?';
+    h = `<div class="fgrp"><textarea id="pf" placeholder="e.g. Maria sets up the group chat and posts the meeting time by Friday. Dev books a study room for the first three weeks.">${esc(p.first)}</textarea>
+         <div class="fhint">One concrete action, with one person's name on it, and a date.</div></div>`;
+  }
+  if(n===5){
+    $('planTitle').textContent = 'How will you know it is working?';
+    h = `<div class="fgrp"><textarea id="pf" placeholder="${esc(t.successPh)}">${esc(p.succ)}</textarea>
+         <div class="fhint">Something you could actually check halfway through next semester.</div></div>`;
+  }
+  $('planFields').innerHTML = h;
+}
+
+function grabPlan(){
+  const n = S.pstep;
+  if(n===1){ S.plan.names = [0,1,2,3].map(i=>$('nm'+i).value.trim()); }
+  else {
+    const v = $('pf').value.trim();
+    if(n===2) S.plan.what = v;
+    if(n===3) S.plan.when = v;
+    if(n===4) S.plan.first = v;
+    if(n===5) S.plan.succ = v;
+  }
+  save();
+}
+function planErr(msg){ const e=$('planErr'); e.textContent=msg; e.classList.add('on'); }
+
+function planNext(){
+  grabPlan();
+  const n = S.pstep;
+  if(n===1 && !S.plan.names.some(x=>x)) return planErr('Enter at least one name.');
+  if(n===2 && !S.plan.what)  return planErr('Describe what your group will do.');
+  if(n===3 && !S.plan.when)  return planErr('Say when and how often.');
+  if(n===4 && !S.plan.first) return planErr('Name the first step and who takes it.');
+  if(n===5 && !S.plan.succ)  return planErr('Describe what success looks like.');
+  if(n < PLAN_STEPS){ S.pstep++; save(); renderPlan(); window.scrollTo(0,0); }
+  else showSummary();
+}
+function planBack(){ grabPlan(); if(S.pstep>1){ S.pstep--; save(); renderPlan(); window.scrollTo(0,0); } }
+function backToPlan(){ S.pstep = 1; save(); renderPlan(); show('s-plan'); }
+
+/* ============================================================
+   SUMMARY + PDF
+   ============================================================ */
+function planRows(){
+  const t = S.champ, d = DOMAINS[S.dom], p = S.plan;
+  return [
+    ['Group members', p.names.filter(Boolean).join(', ')],
+    ['Focus area',    `${d.name}: ${d.profile}`],
+    ['Strategy',      `${t.label}. ${t.line}`],
+    ['The principle', t.principle],
+    [t.planLabel,     p.what],
+    ['When and how often', p.when],
+    ['First step',    p.first],
+    ['How we will know it is working', p.succ],
+  ];
+}
+function showSummary(){
+  const d = DOMAINS[S.dom], t = S.champ;
+  $('sumTitle').textContent = t.icon + ' ' + t.label;
+  $('sumSub').textContent = d.name + ' · PSY 170 Action Plan';
+  $('sumBody').innerHTML = planRows().map(([k,v])=>
+    `<div class="sum-sec"><div class="sum-lab">${esc(k)}</div>
+       <div class="sum-val">${esc(v)}</div></div>`).join('');
+  save(); show('s-summary');
+}
+function doPrint(){
+  const d = DOMAINS[S.dom], t = S.champ;
+  const dt = new Date().toLocaleDateString(undefined,{year:'numeric',month:'long',day:'numeric'});
+  $('printArea').innerHTML =
+    `<div class="pa-head">
+       <h1>PSY 170 Action Plan</h1>
+       <div class="pa-sub">Improving College Through I/O Psychology</div>
+       <div class="pa-sub">${esc(d.name)} · ${esc(t.label)} · ${esc(dt)}</div>
+     </div>` +
+    planRows().map(([k,v])=>
+      `<div class="pa-sec"><div class="pa-lab">${esc(k)}</div>
+         <div class="pa-val">${esc(v)}</div></div>`).join('') +
+    `<div class="pa-foot">Generated in class. Nothing was collected or stored.</div>`;
+  setTimeout(()=>window.print(), 60);
+}
+function restart(){
+  if(!confirm('Clear everything and start from question 1?')) return;
+  try{ sessionStorage.removeItem(SKEY); }catch(e){}
+  S = blank();
+  document.documentElement.style.cssText = '';
+  show('s-welcome');
+}
+
+/* ============================================================
+   RESUME after an accidental refresh
+   ============================================================ */
+(function resume(){
+  $('gateInput').addEventListener('keydown', e=>{ if(e.key==='Enter'){ e.preventDefault(); tryKey(); }});
+  if(S.dom) theme(S.dom);
+  if(S.champ && S.plan && (S.plan.what||S.plan.names.some(Boolean))){ renderPlan(); return show('s-plan'); }
+  if(S.champ){ return showWinner(); }
+  if(S.done.g2){ renderMatch(); return show('s-bracket'); }
+  if(S.done.g1){ renderDisc(); return show('s-disc'); }
+  if(S.dom){ return goSplash(); }
+  if(S.scores){ return showResults(); }
+  if(S.ans.some(a=>a!==null)){ show('s-quiz'); return renderQuiz(); }
+  show('s-welcome');
+})();
+</script>
+</body>
+</html>
