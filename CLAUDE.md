@@ -21,6 +21,7 @@ HTML/CSS/JS inline in one page — no build step, no framework, no package manag
 | `Leadership Grid Survey/index.html` | Plot Your Past Bosses — rate three real bosses, see them on Blake and Mouton's grid. `index.html?grid` is the instructor view with the blank-grid downloads |
 | `Groupthink Examples/index.html` | Groupthink: Four Cases — each student gets one of four real cases, then finds classmates holding a different one |
 | `Need for Cognition Scale/index.html` | Need for Cognition — Cacioppo & Petty's 6-item short form, scored low / moderate / high |
+| `IO-and-School/index.html` | **Improving College Through I/O Psychology** (see `Instructor Guide.docx`). A 12-item survey sorts students into Course / Faculty / Peer, they find classmates with the same weakest area, discuss three questions, then run a bracket to pick one strategy. Paced by instructor keywords: HALO, then NORM |
 
 ## Conventions
 
@@ -36,6 +37,9 @@ HTML/CSS/JS inline in one page — no build step, no framework, no package manag
 - Several folders carry their own notes next to the activity: `Groupthink Examples/cases.md` and
   `Image Generation Instructions.docx`, `Leadership Grid Survey/README.md`. Read those before
   changing that activity.
+- `IO-and-School/standalone-step*.html` are demo copies for Ross's PowerPoint, each booting straight
+  to one screen. They are generated, so re-run `python3 make-standalones.py` in that folder after
+  editing `index.html` rather than editing them by hand. The site directory ignores them.
 - Illustrations live in the activity's own `img/` folder, named after the case or trait they
   belong to (`case1-arkhipov.jpg`, `narcissism.jpg`).
 

@@ -213,7 +213,8 @@
     <h1 id="doneStrategy" style="margin-bottom:.3rem"></h1>
     <p class="lede" id="doneLine"></p>
     <div class="card" style="text-align:center">
-      <div style="font-size:2.3rem;line-height:1;margin-bottom:.5rem">📲</div>
+      <img src="img/tophat_logo.png" alt="Top Hat" width="56" height="56"
+           style="display:block;margin:0 auto .5rem;width:56px;height:56px">
       <h2 style="margin-bottom:.4rem">One last question on Top Hat</h2>
       <p style="margin:0;color:var(--mut);font-size:.93rem">
         Answer that one on your own, not as a group.</p>
@@ -684,7 +685,7 @@ function renderDisc(){
   $('discQ').textContent = item.q(d);
   $('discQ').nextElementSibling.textContent = item.note;
   $('discBack').style.visibility = S.disc===0 ? 'hidden' : 'visible';
-  $('discNext').textContent = S.disc === DISC.length-1 ? 'We’re done →' : 'Next question →';
+  $('discNext').textContent = S.disc === DISC.length-1 ? 'Professor has ended discussion' : 'Next question →';
 
   if(S.disc === DISC.length-1){
     $('discHints').innerHTML =
@@ -752,6 +753,14 @@ function showWinner(){
   $('winPrinciple').textContent = t.principle;
   $('winQ').textContent = t.q;
   save(); show('s-winner');
+}
+
+function restart(){
+  if(!confirm('Clear everything and start again from question 1?')) return;
+  try{ sessionStorage.removeItem(SKEY); }catch(e){}
+  S = blank();
+  document.documentElement.style.cssText = '';
+  show('s-welcome');
 }
 
 /* ============================================================
