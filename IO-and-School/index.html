@@ -142,46 +142,6 @@
   .win-q{background:var(--accent-light);border-radius:10px;padding:1rem;
     font-size:1.08rem;font-weight:600;line-height:1.45;color:var(--accent-dark)}
 
-  /* ---------- plan form ---------- */
-  label.fl{display:block;font-weight:600;font-size:.95rem;margin-bottom:.4rem}
-  input[type=text],textarea{
-    width:100%;font:inherit;font-size:1rem;padding:.7rem .8rem;
-    border:1.5px solid var(--line);border-radius:10px;background:#fff;color:var(--ink);
-  }
-  input[type=text]:focus,textarea:focus{outline:none;border-color:var(--accent)}
-  textarea{min-height:110px;resize:vertical;line-height:1.5}
-  .fhint{font-size:.8rem;color:var(--mut);margin-top:.35rem}
-  .fgrp{margin-bottom:1rem}
-  .err{color:#B91C1C;font-size:.85rem;font-weight:600;margin-top:.4rem;display:none}
-  .err.on{display:block}
-  .ctx{background:var(--accent-light);border-radius:10px;padding:.7rem .9rem;
-    font-size:.87rem;color:var(--accent-dark);margin-bottom:1rem}
-
-  /* ---------- summary ---------- */
-  .sum-head{background:var(--accent);color:#fff;border-radius:12px 12px 0 0;padding:1.2rem}
-  .sum-head h2{margin:0;color:#fff}
-  .sum-head .sh-sub{font-size:.85rem;opacity:.9;margin-top:.2rem}
-  .sum-body{background:var(--card);border:1px solid var(--line);border-top:none;border-radius:0 0 12px 12px;padding:1.1rem}
-  .sum-sec{padding:.8rem 0;border-bottom:1px solid var(--line)}
-  .sum-sec:last-child{border-bottom:none}
-  .sum-lab{font-size:.68rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--mut);margin-bottom:.25rem}
-  .sum-val{font-size:.97rem;line-height:1.55;white-space:pre-wrap}
-
-  /* ---------- print ---------- */
-  #printArea{display:none}
-  @media print{
-    @page{margin:.6in}
-    *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
-    body>*:not(#printArea){display:none !important}
-    #printArea{display:block;font-size:11pt;color:#000}
-    #printArea h1{font-size:15pt;margin:0 0 .15rem}
-    #printArea .pa-sub{font-size:9.5pt;color:#555;margin-bottom:.1rem}
-    #printArea .pa-head{border-bottom:2.5px solid #312E81;padding-bottom:.5rem;margin-bottom:1rem}
-    #printArea .pa-sec{margin-bottom:.85rem;page-break-inside:avoid}
-    #printArea .pa-lab{font-size:8pt;font-weight:bold;letter-spacing:.06em;text-transform:uppercase;color:#4B5563;margin-bottom:.12rem}
-    #printArea .pa-val{font-size:11pt;line-height:1.45;white-space:pre-wrap}
-    #printArea .pa-foot{margin-top:1.6rem;font-size:8.5pt;color:#9CA3AF;border-top:1px solid #ddd;padding-top:.4rem}
-  }
 </style>
 </head>
 <body>
@@ -256,6 +216,24 @@
     </div>
   </section>
 
+  <!-- ============ DONE ============ -->
+  <section class="screen" id="s-done">
+    <div style="height:5vh"></div>
+    <div class="eyebrow">That’s a wrap</div>
+    <h1 id="doneStrategy" style="margin-bottom:.3rem"></h1>
+    <p class="lede" id="doneLine"></p>
+    <div class="card" style="text-align:center">
+      <div style="font-size:2.3rem;line-height:1;margin-bottom:.5rem">📲</div>
+      <h2 style="margin-bottom:.4rem">One last question on Top Hat</h2>
+      <p style="margin:0;color:var(--mut);font-size:.93rem">
+        Answer that one on your own, not as a group.</p>
+    </div>
+    <div class="btn-row">
+      <button class="linkbtn" onclick="showWinner()">← Back to our strategy</button>
+    </div>
+    <button class="linkbtn" style="display:block;margin:1.2rem auto 0" onclick="restart()">Start over from the beginning</button>
+  </section>
+
   <!-- ============ DISCUSSION ============ -->
   <section class="screen" id="s-disc">
     <div class="mcount" id="discCount"></div>
@@ -298,48 +276,11 @@
     <div class="btn-row">
       <button class="linkbtn" onclick="redoBracket()">↺ Run the bracket again</button>
       <div class="spacer"></div>
-      <button class="btn" onclick="gate(3)">Done discussing →</button>
+      <button class="btn" onclick="showDone()">We’re done →</button>
     </div>
-  </section>
-
-  <!-- ============ PLAN ============ -->
-  <section class="screen" id="s-plan">
-    <div class="mcount" id="planCount"></div>
-    <div class="mdots" id="planDots"></div>
-    <div class="card">
-      <h2 id="planTitle"></h2>
-      <div class="ctx" id="planCtx"></div>
-      <div id="planFields"></div>
-      <div class="err" id="planErr"></div>
-      <div class="btn-row">
-        <button class="linkbtn" id="planBack" onclick="planBack()">← Back</button>
-        <div class="spacer"></div>
-        <button class="btn" id="planNext" onclick="planNext()">Next →</button>
-      </div>
-    </div>
-  </section>
-
-  <!-- ============ SUMMARY ============ -->
-  <section class="screen" id="s-summary">
-    <div class="eyebrow">Action plan</div>
-    <h1 style="margin-bottom:1rem">You're done. Save this as a PDF.</h1>
-    <div class="callout">
-      <strong>On an iPhone:</strong> tap Save as PDF below, then in the print preview pinch outward on the page thumbnail, tap the share icon, and choose Save to Files.<br>
-      <strong>On Android:</strong> tap Save as PDF, then choose "Save as PDF" as the destination.
-    </div>
-    <div class="sum-head">
-      <h2 id="sumTitle"></h2>
-      <div class="sh-sub" id="sumSub"></div>
-    </div>
-    <div class="sum-body" id="sumBody"></div>
-    <button class="btn lg block" style="margin-top:1.1rem" onclick="doPrint()">⬇ Save as PDF</button>
-    <button class="btn ghost block" style="margin-top:.6rem" onclick="backToPlan()">← Edit the plan</button>
-    <button class="linkbtn" style="display:block;margin:1.2rem auto 0" onclick="restart()">Start over from the beginning</button>
   </section>
 
 </div>
-
-<div id="printArea"></div>
 
 <script>
 /* ============================================================
@@ -349,15 +290,14 @@
    INSTRUCTOR KEYWORDS (see the instructor guide .docx):
      Gate 1 - start the discussion questions : HALO
      Gate 2 - start the strategy draft       : NORM
-     Gate 3 - start the action plan          : CRAFT
 
    Keywords are stored below as hashes so a student reading the
-   page source cannot skip ahead. To change one, open this page in
+   page source can’t skip ahead. To change one, open this page in
    a browser, open the JS console, run  hk('yourword')  and paste
    the number into KEYS.
    ============================================================ */
 
-const KEYS = { 1:2090320361, 2:2090551425, 3:255764341 };
+const KEYS = { 1:2090320361, 2:2090551425 };
 
 function hk(s){
   let h=5381; s=String(s).toLowerCase().replace(/[^a-z0-9]/g,'');
@@ -371,12 +311,12 @@ function hk(s){
 const ITEMS = [
   { d:'course', q:'The last time a lecture felt pointless, you…', a:[
     'Tuned out', 'Took notes anyway', 'Tried to work out why it mattered',
-    'Looked up how it is actually used in a job' ]},
+    'Looked up how it’s actually used in a job' ]},
   { d:'faculty', q:'Office hours this semester:', a:[
     'Have not gone', 'Went once', 'Go now and then',
     'Go, and ask about more than the assignment' ]},
   { d:'peer', q:'Your study group this semester:', a:[
-    'You do not have one', 'Exists, but mostly socializes',
+    'You don’t have one', 'Exists, but mostly socializes',
     'Meets and gets work done', 'Meets, works, and quizzes each other' ]},
 
   { d:'course', q:'When you study, you mostly…', a:[
@@ -390,7 +330,7 @@ const ITEMS = [
   { d:'course', q:'You could name one specific way your hardest course connects to the job you want:', a:[
     'No idea', 'Vaguely', 'Yes, one specific way',
     'Yes, and you have said it out loud to someone' ]},
-  { d:'faculty', q:'When you are lost in a course, you…', a:[
+  { d:'faculty', q:'When you’re lost in a course, you…', a:[
     'Figure it out alone', 'Ask a classmate', 'Email the professor',
     'Go talk to them in person' ]},
   { d:'peer', q:'Someone has given you specific feedback on your work, not just a grade:', a:[
@@ -401,7 +341,7 @@ const ITEMS = [
     'A bit different depending on the course',
     'Chosen on purpose to match the material' ]},
   { d:'faculty', q:'You have asked someone further along than you for advice about your major or career:', a:[
-    'No', 'Thought about it', 'Once', 'It is a regular thing' ]},
+    'No', 'Thought about it', 'Once', 'It’s a regular thing' ]},
   { d:'peer', q:'In group projects you usually…', a:[
     'Do your part alone and hand it in', 'Do more than your share to avoid problems',
     'Check in with the others along the way',
@@ -418,64 +358,40 @@ const DOMAINS = {
     color:'#4F46E5', dark:'#3730A3', light:'#EEF2FF',
     grad:'linear-gradient(150deg,#312E81,#4F46E5)',
     profile:'The Checklist Student',
-    profileLine:'You are getting the work done. The work is not doing much for you.',
+    profileLine:'You’re getting the work done. The work isn’t doing much for you.',
     struggle:'making course material feel relevant and worth the effort',
     findSub:'Find 1 to 3 other people whose screen also says COURSE CONTENT.',
     hints:['Job Characteristics Model','Task significance'],
     tactics:[
       { icon:'🎯', label:'Connect it to your goals',
         line:'Before each class, name how the topic connects to the job you want.',
-        principle:'You learn material faster when it points at something you actually want. Relevance is not a property of the topic, it is something you assign to it.',
-        q:'Pick the course each of you cares least about. What is one thing in it that someone doing your dream job would need to know?',
-        planLabel:'Which course will you do this in, and what will you write down before each class?',
-        planPh:'e.g. Before every Research Methods lecture we each write one line in the margin: "an HR analyst would use this to…" We compare them at the end of the week.',
-        whenPh:'e.g. Every Tuesday and Thursday, in the two minutes before class starts.',
-        successPh:'e.g. By midterms we can each say out loud, without notes, why three topics in the course matter for the job we want.' },
+        principle:'You learn material faster when it points at something you actually want. Relevance isn’t a property of the topic, it’s something you assign to it.',
+        q:'Pick the course each of you cares least about. What’s one thing in it that’s worth learning for your future career?' },
 
       { icon:'🧩', label:'Make it your own example',
         line:'Replace the textbook example with one from your own life.',
         principle:'Self-generated examples are recalled far better than ones you were handed, because you had to understand the concept to build one.',
-        q:'Take one concept from this week. Each person invents an example from their own life, out loud, right now.',
-        planLabel:'How will your group swap personal examples, and how often?',
-        planPh:'e.g. Every Sunday each of us posts one concept from the week plus a personal example in our group chat. Anyone can say "I do not get it" and the writer has to try again.',
-        whenPh:'e.g. Sunday nights, one concept each, every week of the semester.',
-        successPh:'e.g. On the exam we can each point to at least two questions we answered using our own example instead of the textbook one.' },
+        q:'Take one concept we learned from persuasion (foot-in-the-door, door-in-the-face, effort justification). Take a moment to think, then go around the group and each person gives an example from their own life.' },
 
       { icon:'🗣️', label:'Teach it out loud',
         line:'Explain a concept to someone without looking at your notes.',
-        principle:'Explaining forces you to find the gaps you did not know you had. Recognition feels like knowing; retrieval is knowing.',
-        q:'What is a topic each of you thinks you already understand? Try explaining it in 30 seconds and see what falls apart.',
-        planLabel:'Who explains what to whom, and when?',
-        planPh:'e.g. Every Friday we meet for 20 minutes. Each person gets 5 minutes to explain one topic with their notes closed. The rest of us interrupt whenever something is unclear.',
-        whenPh:'e.g. Fridays, 3pm, 20 minutes, starting the second week of the semester.',
-        successPh:'e.g. We can each get through a full 5 minutes without stopping, and we are catching fewer gaps each week.' },
+        principle:'Explaining forces you to find the gaps you didn’t know you had. Recognition feels like knowing; retrieval is knowing.',
+        q:'Take one thing about grad school that you already know about. Take turns explaining it to the group.' },
 
       { icon:'🔀', label:'Change how you study, not how long',
         line:'Rotate methods (map it, quiz it, rewrite it, draw it) instead of rereading.',
-        principle:'Skill variety is one of the strongest predictors of engagement at work, and the same holds for studying. Rereading feels productive and mostly is not.',
-        q:'What is everyone’s default study method? What is one none of you has ever tried?',
-        planLabel:'Which methods will you rotate through, and in what order?',
-        planPh:'e.g. Session 1 concept map, session 2 self-quiz, session 3 rewrite from memory, session 4 practice questions. We never do the same method twice in a row.',
-        whenPh:'e.g. Three sessions a week, 45 minutes each, rotating the method every session.',
-        successPh:'e.g. Nobody rereads slides as their main method anymore, and we can tell which method works best for which course.' },
+        principle:'Skill variety is one of the strongest predictors of engagement at work, and the same holds for studying. Rereading feels productive and mostly isn’t.',
+        q:'How do each of you normally study? What study method makes things stick the best for you personally?' },
 
       { icon:'🌍', label:'Find who it matters to',
         line:'Identify the real people affected by the problems your course is about.',
         principle:'Task significance, knowing your work affects someone, raises effort more reliably than a reward does.',
-        q:'Who is actually harmed if people in your field get this wrong?',
-        planLabel:'What will your group do to keep the real-world stakes in front of you?',
-        planPh:'e.g. For each unit we find one news story or case where this went wrong for real people, and we open our study session by reading it out loud.',
-        whenPh:'e.g. At the start of every study session, one person brings the story. We rotate who.',
-        successPh:'e.g. We can each name a real person or group affected by every major topic in the course.' },
+        q:'Pick a topic from PSY 170 that was personally relevant to you. Discuss why that topic is important to you.' },
 
       { icon:'🪜', label:'Stack small wins first',
         line:'Start with the part you can already do, then move to the hard part.',
         principle:'Mastery experiences are the strongest source of self-efficacy. Confidence follows evidence, not pep talks.',
-        q:'What is the assignment each of you is avoiding? What is the smallest piece you could actually finish tonight?',
-        planLabel:'How will your group break work down, and how will you report the wins?',
-        planPh:'e.g. Before any big assignment we each split it into five pieces and name the easiest one. We text the group when a piece is done, even a small one.',
-        whenPh:'e.g. Every time an assignment over two pages is announced, within 24 hours.',
-        successPh:'e.g. Nobody in the group starts an assignment the night before, and we each finish at least one piece in the first week it is assigned.' },
+        q:'What’s the assignment each of you is avoiding? What’s the smallest piece you could actually finish tonight?' },
     ]
   },
 
@@ -484,7 +400,7 @@ const DOMAINS = {
     color:'#059669', dark:'#065F46', light:'#ECFDF5',
     grad:'linear-gradient(150deg,#064E3B,#059669)',
     profile:'The Stranger',
-    profileLine:'You are sitting in rooms with experts and you have not used one yet.',
+    profileLine:'You’re sitting in rooms with experts and you haven’t used one yet.',
     struggle:'building relationships with faculty',
     findSub:'Find 1 to 3 other people whose screen also says FACULTY SUPPORT.',
     hints:['Mentoring functions','Social capital'],
@@ -492,56 +408,32 @@ const DOMAINS = {
       { icon:'🙋', label:'Ask one question after class',
         line:'Stay 60 seconds after one class a week and ask something.',
         principle:'Repeated low-stakes contact builds familiarity faster than any single impressive conversation. Being a known face costs almost nothing.',
-        q:'Which professor would you most want to know your name, and what would you ask them on Monday?',
-        planLabel:'Which class will each of you stay after, and what is your first question?',
-        planPh:'e.g. Maria stays after Stats on Mondays, Dev stays after I/O on Wednesdays. First questions: "Why did you pick this example?" and "What do you use this for in your own research?"',
-        whenPh:'e.g. Once a week, every week, starting the first week of next semester.',
-        successPh:'e.g. By midterms, every one of us has a professor who greets us by name.' },
+        q:'Which professor would you most want to know your name, and what would you ask them on Monday?' },
 
       { icon:'🚪', label:'Go to office hours with a real question',
-        line:'Not "what is on the exam." Bring something you actually got stuck on.',
+        line:'Not "what’s on the exam." Bring something you actually got stuck on.',
         principle:'Mentoring works through two channels, career help and personal support, and both start with being a known face rather than an impressive one.',
-        q:'What is a question in one of your courses you have genuinely been stuck on? Say it out loud. That is your office hours question.',
-        planLabel:'Who is going to whose office hours, and what are you bringing?',
-        planPh:'e.g. Each of us picks one course and goes to office hours in the first three weeks, bringing one thing from the reading we could not follow. We report back to the group after.',
-        whenPh:'e.g. Each of us goes at least twice next semester, once before week 4 and once before the midterm.',
-        successPh:'e.g. All of us have been at least twice, and at least one of us has gone back without needing a reason.' },
+        q:'What’s a question in one of your courses you have genuinely been stuck on? Say it out loud. That’s your office hours question.' },
 
       { icon:'🔬', label:'Ask about their research',
         line:'Email one professor two sentences about a paper of theirs.',
         principle:'Faculty talk about their research because almost nobody asks. Specific interest is the cheapest way to become memorable.',
-        q:'Does anyone actually know what their professors study? How would you find out in five minutes?',
-        planLabel:'Which professor will each of you look up, and what will the email say?',
-        planPh:'e.g. We each find one paper by a professor we have, read the abstract, and send two sentences: what we found interesting and one question. We draft them together so nobody chickens out.',
-        whenPh:'e.g. One email each in the first two weeks of next semester, drafted together in one sitting.',
-        successPh:'e.g. Every one of us sent the email, and at least half got a reply that led to a conversation.' },
+        q:'Does anyone actually know what their professors study? Go around the group and name the professors you know in the psychology department and what you think they research. If no one knows, how could you find out?' },
 
       { icon:'📝', label:'Get feedback before you submit',
         line:'Bring a draft to a professor or TA a week early.',
-        principle:'Feedback is the most underused free resource in college. The students who ask for it early are not the ones who need it most.',
-        q:'What is the next thing each of you has due? Who could look at it before it gets graded?',
-        planLabel:'Which assignments will you take in early, and to whom?',
-        planPh:'e.g. For every paper over three pages we finish a rough draft one week early and take it to the TA. We hold each other to the early deadline in the group chat.',
-        whenPh:'e.g. One week before every major assignment deadline next semester.',
-        successPh:'e.g. Every major paper got looked at by someone before it was submitted, and our grades on drafts-reviewed work are higher than on the ones we rushed.' },
+        principle:'Feedback is the most underused free resource in college. The students who ask for it early aren’t the ones who need it most.',
+        q:'What’s the next thing each of you has due? Who could look at it before it gets graded?' },
 
       { icon:'🧭', label:'Find someone one year ahead',
-        line:'A senior or grad student in your major who has already done what you are doing.',
+        line:'A senior or grad student in your major who has already done what you’re doing.',
         principle:'Social capital comes mostly from weak ties, people slightly outside your circle. The most useful person is often one year ahead, not twenty.',
-        q:'Who do you know who is one step further along than you? What would you ask them?',
-        planLabel:'Who will each of you approach, and how will you find them?',
-        planPh:'e.g. We each identify one senior in our major through a club, a lab, or by asking a professor, and ask them to get coffee. We share what we learn with the group.',
-        whenPh:'e.g. One conversation each within the first month of next semester.',
-        successPh:'e.g. Each of us has one person further along we could text with a question and get an answer.' },
+        q:'Who do you know who’s one step further along than you? What would you ask them?' },
 
       { icon:'📅', label:'Show up where they are',
         line:'Department talks, colloquia, and club events faculty actually attend.',
-        principle:'Networking is not performance, it is proximity plus repetition. Showing up twice beats one perfect introduction.',
-        q:'What is one event in your department this month? Who in this group would go with you?',
-        planLabel:'Which events will your group attend, and who is going together?',
-        planPh:'e.g. We check the Psychology department calendar at the start of each month and pick one talk to go to together. Going as a group means nobody backs out.',
-        whenPh:'e.g. One department event a month, picked on the first Monday of each month.',
-        successPh:'e.g. We went to at least three events, and faculty recognize us from being there.' },
+        principle:'Networking isn’t performance, it’s proximity plus repetition. Showing up twice beats one perfect introduction.',
+        q:'What’s one event or activity you missed out on this semester that you wish you had gone to? What’s one coming up that you’re looking forward to?' },
     ]
   },
 
@@ -550,64 +442,40 @@ const DOMAINS = {
     color:'#EA580C', dark:'#9A3412', light:'#FFF7ED',
     grad:'linear-gradient(150deg,#7C2D12,#EA580C)',
     profile:'The Lone Wolf',
-    profileLine:'You study in a room where nobody can tell you that you are wrong.',
+    profileLine:'You study in a room where nobody can tell you that you’re wrong.',
     struggle:'learning with and from other students',
     findSub:'Find 1 to 3 other people whose screen also says PEER INTERACTION.',
     hints:['Tuckman’s stages','Social loafing'],
     tactics:[
-      { icon:'❓', label:'Quiz, do not review',
+      { icon:'❓', label:'Test each other',
         line:'Your group tests each other instead of rereading together.',
-        principle:'Retrieval practice beats review by a wide margin, and a group makes it almost effortless. Most study groups review anyway, because it is comfortable.',
-        q:'What would change about your next group meeting if nobody was allowed to open their notes?',
-        planLabel:'How will your group run a quiz session, and who writes the questions?',
-        planPh:'e.g. Each person brings five questions from their assigned section. Notes stay closed for the first 30 minutes. We only open them to settle an argument.',
-        whenPh:'e.g. Every Wednesday at 6pm for an hour, and twice in the week before each exam.',
-        successPh:'e.g. We can answer most of each other’s questions without notes, and the number we miss drops each week.' },
+        principle:'Retrieval practice beats review by a wide margin, and a group makes it almost effortless. Most study groups review anyway, because it’s comfortable.',
+        q:'What online tools or apps do you use to study with? Which are the best ones for making quiz questions?' },
 
       { icon:'📖', label:'Each person teaches one topic',
         line:'Split the material so everyone is the group’s expert on one piece.',
-        principle:'You learn what you teach far more deeply than what you are taught, because teaching forces you to organize it.',
-        q:'Which topic would each of you least want to be responsible for? That is probably the one you would gain most from.',
-        planLabel:'How will you divide the material, and how will you rotate it?',
-        planPh:'e.g. At the start of each unit we split the chapters four ways and draw for them. Each person gets ten minutes to teach their part. We redraw every unit so nobody always gets the easy one.',
-        whenPh:'e.g. Once per unit, the weekend before the unit is covered in class.',
-        successPh:'e.g. Everyone has taught at least three times, and we each score best on the section we taught.' },
+        principle:'You learn what you teach far more deeply than what you’re taught, because teaching forces you to organize it.',
+        q:'What’s one topic in I/O Psychology that you would feel the least comfortable teaching to someone else? Why?' },
 
       { icon:'🔁', label:'Swap drafts with one person',
         line:'Trade work before deadlines and give each other three specific notes.',
         principle:'Specific feedback changes work; general feedback like "looks good" changes nothing. Three focused questions beat a long rubric.',
-        q:'What are three questions you would want someone to answer about your writing every single time?',
-        planLabel:'Who swaps with whom, and what three questions will you always answer?',
-        planPh:'e.g. Maria and Dev swap, Sam and Alex swap. Every time we answer: Is the main point clear in the first paragraph? Is the evidence actually relevant? What is the weakest sentence?',
-        whenPh:'e.g. Three days before every paper is due, no exceptions.',
-        successPh:'e.g. We each made at least one real change per paper because of a partner’s note, not just fixed typos.' },
+        q:'What are three questions you would want someone to answer about your writing every single time?' },
 
       { icon:'📋', label:'Set the rules before the project',
         line:'Spend ten minutes on expectations before any group work starts.',
         principle:'Tuckman’s forming stage is short and most groups waste it. Ten minutes of expectations stops the storming stage from eating the project.',
-        q:'What has gone wrong in a group project you have been in? Which of those would a ten-minute conversation have prevented?',
-        planLabel:'What will your group agree on before any project starts?',
-        planPh:'e.g. In the first meeting we agree on: how fast people reply, what counts as done, who checks the rubric, and what happens if someone misses a deadline. We write it in the group chat so it is on record.',
-        whenPh:'e.g. In the first meeting of every group project, before any work is divided.',
-        successPh:'e.g. No project ends with someone doing the work at 2am, and we never have the "who was supposed to do that" conversation.' },
+        q:'What has gone wrong in a group project you have been in? Which of those would a ten-minute conversation have prevented?' },
 
       { icon:'⚠️', label:'Name the conflict early',
-        line:'Deal with the person who is not pulling weight in week two, not week ten.',
+        line:'Deal with the person who’s not pulling weight in week two, not week ten.',
         principle:'Social loafing grows when effort is invisible and nobody names it. Groups that address it early outperform groups that are polite about it.',
-        q:'What would you actually say to a teammate who has not done anything? Say it out loud right now and see how it sounds.',
-        planLabel:'What is your group’s process when someone is not contributing?',
-        planPh:'e.g. We make progress visible in a shared doc so it is obvious who has done what. If someone is behind two check-ins in a row, one person asks them directly and privately, not in the group chat.',
-        whenPh:'e.g. Check-ins every Monday, so nothing goes unnoticed for more than a week.',
-        successPh:'e.g. We had the hard conversation at least once and the project did not fall apart.' },
+        q:'What would you actually say to a teammate who hasn’t done anything? Say it out loud right now and see how it sounds.' },
 
       { icon:'🧑‍🤝‍🧑', label:'Explain it to someone outside the class',
-        line:'A roommate, a parent, anyone who does not know the material.',
-        principle:'If you cannot explain it to someone outside the course, you do not have it yet. Jargon hides gaps.',
-        q:'Who is the person in your life you would explain this to? What would they not understand?',
-        planLabel:'Who will each of you explain the material to, and how will you prove you did it?',
-        planPh:'e.g. Each of us picks one person outside the class. After each unit we explain one concept to them with no jargon, and report back to the group on which part they did not get.',
-        whenPh:'e.g. Once per unit, within three days of the unit being covered.',
-        successPh:'e.g. Our outside person can repeat the idea back in their own words, and we know exactly which concepts we could not explain plainly.' },
+        line:'A roommate, a parent, anyone who doesn’t know the material.',
+        principle:'If you can’t explain it to someone outside the course, you don’t have it yet. Jargon hides gaps.',
+        q:'If you were to explain persuasion tactics (foot-in-the-door, door-in-the-face, effort justification) to someone outside of the class, who would it be? What do you think they would find most interesting?' },
     ]
   },
 };
@@ -617,8 +485,8 @@ const DISC = [
   { q: d => `For you personally, why is ${d.struggle} something you struggle with?`,
     note:'Give everyone a turn. Be specific about what actually gets in the way, not what you think you should say.' },
   { q: d => `What have you already tried to fix this? Did it work?`,
-    note:'Say what you actually tried, including the things that did not work, and what happened.' },
-  { q: d => `What is something from I/O Psychology this semester that could help here, and how would you really use it?`,
+    note:'Say what you actually tried, including the things that didn’t work, and what happened.' },
+  { q: d => `What’s something from I/O Psychology this semester that could help here, and how would you really use it?`,
     note:'Try it without the hints first. Push past the first answer anyone gives.' },
 ];
 
@@ -631,7 +499,6 @@ let S;
 function blank(){
   return { ans:Array(ITEMS.length).fill(null), qi:0, predict:null,
            dom:null, scores:null, disc:0, mi:0, wins:{}, champ:null,
-           pstep:1, plan:{names:['','','',''],what:'',when:'',first:'',succ:''},
            gateN:null, done:{} };
 }
 function save(){ try{ sessionStorage.setItem(SKEY, JSON.stringify(S)); }catch(e){} }
@@ -805,8 +672,6 @@ const GATES = {
       body:'You and your group are about to work through three questions together. Hold here until your professor gives you the word.' },
   2:{ icon:'📱', title:'Gather around one phone',
       body:'Pick one person’s device and all look at it together. Your group is going to choose a strategy. Hold here until your professor gives you the word.' },
-  3:{ icon:'📄', title:'Build your action plan',
-      body:'Stay on the same phone. You will enter your names and write a concrete plan for next semester. Hold here until your professor gives you the word.' },
 };
 function gate(n){
   S.gateN = n; save();
@@ -822,14 +687,13 @@ function tryKey(){
   const v = $('gateInput').value.trim();
   if(!v){ $('gateErr').textContent = 'Enter the word your professor gave you.'; return; }
   if(hk(v) !== KEYS[S.gateN]){
-    $('gateErr').textContent = 'That is not it. Check the spelling.';
+    $('gateErr').textContent = 'That’s not it. Check the spelling.';
     $('gateInput').select(); return;
   }
   $('gateErr').textContent = '';
   const n = S.gateN; S.done['g'+n] = true; save();
   if(n===1){ S.disc = 0; save(); renderDisc(); show('s-disc'); }
   if(n===2){ startBracket(); }
-  if(n===3){ S.pstep = 1; save(); renderPlan(); show('s-plan'); }
 }
 
 /* ============================================================
@@ -896,6 +760,13 @@ function pick(side){
 function brBack(){ if(S.mi>0){ S.mi--; delete S.wins[S.mi]; save(); renderMatch(); window.scrollTo(0,0); } }
 function redoBracket(){ startBracket(); }
 
+function showDone(){
+  const t = S.champ, d = DOMAINS[S.dom];
+  $('doneStrategy').textContent = t.icon + ' ' + t.label;
+  $('doneLine').textContent = 'Your group\u2019s strategy for ' + d.name.toLowerCase() + '.';
+  S.done.fin = true; save(); show('s-done');
+}
+
 function showWinner(){
   const t = S.champ;
   $('winIcon').textContent = t.icon;
@@ -906,133 +777,12 @@ function showWinner(){
 }
 
 /* ============================================================
-   ACTION PLAN
-   ============================================================ */
-const PLAN_STEPS = 5;
-
-function renderPlan(){
-  const t = S.champ, d = DOMAINS[S.dom], p = S.plan, n = S.pstep;
-  $('planCount').textContent = `Action plan · step ${n} of ${PLAN_STEPS}`;
-  dots('planDots', PLAN_STEPS, n-1);
-  $('planErr').classList.remove('on');
-  $('planCtx').innerHTML = `<strong>${esc(t.icon+' '+t.label)}</strong> · ${esc(d.name)}`;
-  $('planBack').style.visibility = n===1 ? 'hidden' : 'visible';
-  $('planNext').textContent = n===PLAN_STEPS ? 'See your plan →' : 'Next →';
-
-  let h = '';
-  if(n===1){
-    $('planTitle').textContent = 'Who is in your group?';
-    h = p.names.map((v,i)=>`<div class="fgrp">
-          <label class="fl">Member ${i+1}${i===0?' (required)':''}</label>
-          <input type="text" id="nm${i}" value="${esc(v)}" placeholder="Full name"></div>`).join('')
-      + `<p class="fhint">Everyone in the group should be listed. Only one person submits this PDF.</p>`;
-  }
-  if(n===2){
-    $('planTitle').textContent = t.planLabel;
-    h = `<div class="fgrp"><textarea id="pf" placeholder="${esc(t.planPh)}">${esc(p.what)}</textarea>
-         <div class="fhint">Write what your group will actually do, in enough detail that someone else could follow it.</div></div>`;
-  }
-  if(n===3){
-    $('planTitle').textContent = 'When will you do it, and how often?';
-    h = `<div class="fgrp"><textarea id="pf" placeholder="${esc(t.whenPh)}">${esc(p.when)}</textarea>
-         <div class="fhint">Name a day and a time. A plan that says "sometimes" does not happen.</div></div>`;
-  }
-  if(n===4){
-    $('planTitle').textContent = 'What is the very first step, and who is responsible?';
-    h = `<div class="fgrp"><textarea id="pf" placeholder="e.g. Maria sets up the group chat and posts the meeting time by Friday. Dev books a study room for the first three weeks.">${esc(p.first)}</textarea>
-         <div class="fhint">One concrete action, with one person's name on it, and a date.</div></div>`;
-  }
-  if(n===5){
-    $('planTitle').textContent = 'How will you know it is working?';
-    h = `<div class="fgrp"><textarea id="pf" placeholder="${esc(t.successPh)}">${esc(p.succ)}</textarea>
-         <div class="fhint">Something you could actually check halfway through next semester.</div></div>`;
-  }
-  $('planFields').innerHTML = h;
-}
-
-function grabPlan(){
-  const n = S.pstep;
-  if(n===1){ S.plan.names = [0,1,2,3].map(i=>$('nm'+i).value.trim()); }
-  else {
-    const v = $('pf').value.trim();
-    if(n===2) S.plan.what = v;
-    if(n===3) S.plan.when = v;
-    if(n===4) S.plan.first = v;
-    if(n===5) S.plan.succ = v;
-  }
-  save();
-}
-function planErr(msg){ const e=$('planErr'); e.textContent=msg; e.classList.add('on'); }
-
-function planNext(){
-  grabPlan();
-  const n = S.pstep;
-  if(n===1 && !S.plan.names.some(x=>x)) return planErr('Enter at least one name.');
-  if(n===2 && !S.plan.what)  return planErr('Describe what your group will do.');
-  if(n===3 && !S.plan.when)  return planErr('Say when and how often.');
-  if(n===4 && !S.plan.first) return planErr('Name the first step and who takes it.');
-  if(n===5 && !S.plan.succ)  return planErr('Describe what success looks like.');
-  if(n < PLAN_STEPS){ S.pstep++; save(); renderPlan(); window.scrollTo(0,0); }
-  else showSummary();
-}
-function planBack(){ grabPlan(); if(S.pstep>1){ S.pstep--; save(); renderPlan(); window.scrollTo(0,0); } }
-function backToPlan(){ S.pstep = 1; save(); renderPlan(); show('s-plan'); }
-
-/* ============================================================
-   SUMMARY + PDF
-   ============================================================ */
-function planRows(){
-  const t = S.champ, d = DOMAINS[S.dom], p = S.plan;
-  return [
-    ['Group members', p.names.filter(Boolean).join(', ')],
-    ['Focus area',    `${d.name}: ${d.profile}`],
-    ['Strategy',      `${t.label}. ${t.line}`],
-    ['The principle', t.principle],
-    [t.planLabel,     p.what],
-    ['When and how often', p.when],
-    ['First step',    p.first],
-    ['How we will know it is working', p.succ],
-  ];
-}
-function showSummary(){
-  const d = DOMAINS[S.dom], t = S.champ;
-  $('sumTitle').textContent = t.icon + ' ' + t.label;
-  $('sumSub').textContent = d.name + ' · PSY 170 Action Plan';
-  $('sumBody').innerHTML = planRows().map(([k,v])=>
-    `<div class="sum-sec"><div class="sum-lab">${esc(k)}</div>
-       <div class="sum-val">${esc(v)}</div></div>`).join('');
-  save(); show('s-summary');
-}
-function doPrint(){
-  const d = DOMAINS[S.dom], t = S.champ;
-  const dt = new Date().toLocaleDateString(undefined,{year:'numeric',month:'long',day:'numeric'});
-  $('printArea').innerHTML =
-    `<div class="pa-head">
-       <h1>PSY 170 Action Plan</h1>
-       <div class="pa-sub">Improving College Through I/O Psychology</div>
-       <div class="pa-sub">${esc(d.name)} · ${esc(t.label)} · ${esc(dt)}</div>
-     </div>` +
-    planRows().map(([k,v])=>
-      `<div class="pa-sec"><div class="pa-lab">${esc(k)}</div>
-         <div class="pa-val">${esc(v)}</div></div>`).join('') +
-    `<div class="pa-foot">Generated in class. Nothing was collected or stored.</div>`;
-  setTimeout(()=>window.print(), 60);
-}
-function restart(){
-  if(!confirm('Clear everything and start from question 1?')) return;
-  try{ sessionStorage.removeItem(SKEY); }catch(e){}
-  S = blank();
-  document.documentElement.style.cssText = '';
-  show('s-welcome');
-}
-
-/* ============================================================
    RESUME after an accidental refresh
    ============================================================ */
 (function resume(){
   $('gateInput').addEventListener('keydown', e=>{ if(e.key==='Enter'){ e.preventDefault(); tryKey(); }});
   if(S.dom) theme(S.dom);
-  if(S.champ && S.plan && (S.plan.what||S.plan.names.some(Boolean))){ renderPlan(); return show('s-plan'); }
+  if(S.champ && S.done.fin){ return showDone(); }
   if(S.champ){ return showWinner(); }
   if(S.done.g2){ renderMatch(); return show('s-bracket'); }
   if(S.done.g1){ renderDisc(); return show('s-disc'); }
